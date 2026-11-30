@@ -1426,7 +1426,7 @@
   },
   "rainMapTitle": "Bulut ve yağış haritası",
   "rainMapSubtitle": "Erdek çevresi · canlı uydu ve yağış",
-  "rainMapLayer": "{layer, select, satellite{Uydu (canlı)} rain{Yağış (canlı)} forecast{Yağış tahmini} other{}}",
+  "rainMapLayer": "{layer, select, satellite{Uydu (canlı)} rain{Yağış (canlı)} forecast{Yağış/kar %} other{}}",
   "@rainMapLayer": {
     "placeholders": {
       "layer": {
@@ -1434,8 +1434,8 @@
       }
     }
   },
-  "rainMapNote": "Gerçek zamanlı radar değildir; hava tahmin modelinden üretilir ve yaklaşık 3 saatte bir güncellenir.",
-  "rainMapAttribution": "Harita katmanı: OpenWeather",
+  "rainMapNote": "Her 3 saatlik dilim için yağış olasılığı (%) ve beklenen yağmur/kar miktarı. ↻ Yenile ile en güncel tahmin çekilir.",
+  "rainMapAttribution": "Tahmin: OpenWeather",
   "rainMapUnavailable": "Harita bu cihazda gösterilemiyor.",
   "openInWindy": "Windy'de aç (radar)",
   "forecastRefresh": "Yenile",
@@ -1495,7 +1495,7 @@
       }
     }
   },
-  "rainMapLiveNote": "Uydu: Meteosat kızılötesi görüntüsü, beyaz/gri alanlar bulut. Yağış (canlı): uydu ve mikrodalga ölçümlerinden hesaplanan anlık yağış şiddeti; radar değildir. Görüntüler ~10–15 dakikada bir gelir; ekran açıkken kendiliğinden yenilenir. İki parmakla yakınlaştırabilirsiniz.",
+  "rainMapLiveNote": "Uydu: Meteosat kızılötesi görüntüsü, beyaz/gri alanlar bulut. Yağış (canlı): uydu ölçümlerinden hesaplanan anlık yağış şiddeti. Görüntüler ~10–15 dakikada bir gelir; ekran açıkken kendiliğinden yenilenir. İki parmakla yakınlaştırabilirsiniz.",
   "rainMapLiveAttribution": "Uydu ve yağış: © EUMETSAT (EUMETView), yağış ürünü: EUMETSAT H SAF",
   "windNameShort": "{sector, select, n{Yıldız} ne{Poyraz} e{Gündoğusu} se{Keşişleme} s{Kıble} sw{Lodos} w{Günbatısı} nw{Karayel} other{}}",
   "@windNameShort": {
@@ -1515,5 +1515,24 @@
         "type": "int"
       }
     }
-  }
+  },
+  "owmRainAmount": "Yağmur {amount} mm",
+  "@owmRainAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "owmSnowAmount": "Kar {amount} mm",
+  "@owmSnowAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "owmDry": "Yağış beklenmiyor",
+  "forecastRowPop": "Yağış ihtimali, %",
+  "forecastRowSnow": "Kar, mm"
 }

@@ -263,6 +263,10 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
       ),
       animated: false
     )
+    // En fazla uzaklaştırma (yağış/uydu haritası: Marmara çevresi).
+    if let maxSpan = params?["maxSpanDeg"] as? Double, maxSpan > 0 {
+      map.cameraZoomRange = MKMapView.CameraZoomRange(maxCenterCoordinateDistance: maxSpan * 111_000 * 1.6)
+    }
     // Hava katmanı: {z}/{x}/{y} veya {bbox} (WMS, EPSG:3857) şablonlu adres.
     setTileUrl(params?["tileUrl"] as? String, alpha: params?["tileAlpha"] as? Double)
     let status = CLLocationManager().authorizationStatus

@@ -68,6 +68,9 @@ class ErdekMapView(context: Context, viewId: Int, params: Map<*, *>?, messenger:
         val span = (params?.get("spanDeg") as? Number)?.toDouble()
         map.controller.setZoom(if (span != null && span > 0) Math.log(360.0 / span) / Math.log(2.0) else 13.0)
         map.controller.setCenter(GeoPoint(lat, lng))
+        (params?.get("maxSpanDeg") as? Number)?.toDouble()?.let { maxSpan ->
+            if (maxSpan > 0) map.minZoomLevel = Math.log(360.0 / maxSpan) / Math.log(2.0)
+        }
         map.overlays.add(CopyrightOverlay(context))
 
         val hasLocation = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||

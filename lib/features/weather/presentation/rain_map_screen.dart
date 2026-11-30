@@ -12,6 +12,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/app_localizations.dart';
+import '../data/owm_forecast.dart';
 
 Future<void> openRainMap(BuildContext context) => Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const RainMapScreen()),
@@ -20,7 +21,7 @@ Future<void> openRainMap(BuildContext context) => Navigator.of(context).push(
 /// Gösterilecek katman (hepsi Erdek merkezli yerel haritada):
 ///  * satellite: canlı Meteosat (MTG) kızılötesi bulut görüntüsü — EUMETSAT EUMETView
 ///  * rain: canlı uydu yağış tahmini (H SAF H40B, GEO + mikrodalga) — EUMETSAT EUMETView
-///  * forecast: OpenWeather yağış katmanı (model, ~3 saatte bir; anahtar gerekir)
+///  * forecast: OpenWeather 3 saatlik yağış/kar tahmini, olasılık (%) ve miktar (liste; anahtar gerekir)
 enum RainLayer { satellite, rain, forecast }
 
 /// EUMETSAT EUMETView WMS (ücretsiz, anahtarsız). Zaman verilmezse en yeni görüntü.
@@ -33,7 +34,7 @@ const eumetsatRainLayer = 'mtg_fd:h40b';
 /// WMS kare şablonu; {bbox} yerel haritada (EPSG:3857) doldurulur.
 String eumetsatTileUrl(String layer) => '$eumetviewWms?service=WMS&version=1.1.1&request=GetMap'
     '&layers=$layer&styles=&srs=EPSG:3857&bbox={bbox}&width=256&height=256'
-    '&format=image/png&transparent=true';
+    '&format=image/png&transparent=true&exceptions=application/vnd.ogc.se_blank';
 
 /// Katmanın kare adresi. [stamp] önbelleği aşmak için (yenile).
 String rainTileUrl(RainLayer layer, String apiKey, {int stamp = 0}) {
@@ -67,6 +68,10 @@ class RainMapScreen extends ConsumerStatefulWidget {
   /// Haritanın ilk açılış genişliği (derece): Erdek ve Kapıdağ çevresi.
   static const spanDeg = 1.4;
 
+  /// En fazla bu kadar uzaklaştırılabilir (derece): Marmara ve çevresi.
+  /// Daha geniş alanda uydu sunucusu kareleri geç/boş döndürüyor.
+  static const maxSpanDeg = 5.0;
+
   @override
   ConsumerState<RainMapScreen> createState() => _RainMapScreenState();
 }
@@ -94,7 +99,7 @@ class _RainMapScreenState extends ConsumerState<RainMapScreen> {
   }
 
   Map<String, Object?> _tileArgs() => {
-        'url': _layerAvailable
+        'url': _layerAvailable && _layer != RainLayer.forecast
             ? rainTileUrl(_layer, widget.apiKey, stamp: _refreshedAt.millisecondsSinceEpoch ~/ 1000)
             : '',
         'alpha': rainTileAlpha(_layer),
@@ -105,7 +110,11 @@ class _RainMapScreenState extends ConsumerState<RainMapScreen> {
   void _refresh() {
     if (!mounted) return;
     setState(() => _refreshedAt = ref.read(clockProvider)());
-    _apply();
+    if (_layer == RainLayer.forecast) {
+      ref.invalidate(owmForecastProvider);
+    } else {
+      _apply();
+    }
   }
 
   void _select(RainLayer layer) {
@@ -125,7 +134,14 @@ class _RainMapScreenState extends ConsumerState<RainMapScreen> {
     final live = _layer != RainLayer.forecast;
 
     final Widget body;
-    if (!_hasMap) {
+    if (_layer == RainLayer.forecast) {
+      body = widget.apiKey.isEmpty
+          ? ColoredBox(
+              color: p.surface,
+              child: MessageView(icon: AppIcons.weather('rain'), title: l10n.rainMapUnavailable),
+            )
+          : ColoredBox(color: p.surface, child: const OwmForecastList(key: Key('owm_forecast_list')));
+    } else if (!_hasMap) {
       body = ColoredBox(
         color: p.surface,
         child: MessageView(icon: AppIcons.map, title: l10n.rainMapUnavailable),
@@ -140,6 +156,7 @@ class _RainMapScreenState extends ConsumerState<RainMapScreen> {
               'centerLat': ErdekLocation.latitude,
               'centerLng': ErdekLocation.longitude,
               'spanDeg': RainMapScreen.spanDeg,
+              'maxSpanDeg': RainMapScreen.maxSpanDeg,
               'tileUrl': args['url'],
               'tileAlpha': args['alpha'],
               'pins': [
@@ -219,6 +236,101 @@ class _RainMapScreenState extends ConsumerState<RainMapScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 3 saatlik yağış ve kar tahmini: olasılık (%) + miktar (mm), gün gün.
+class OwmForecastList extends ConsumerWidget {
+  const OwmForecastList({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final p = context.palette;
+    final tr = Localizations.localeOf(context).languageCode == 'tr';
+    final async = ref.watch(owmForecastProvider);
+    final now = ref.watch(clockProvider)().toUtc();
+    final slots = async.value;
+    if (slots == null) {
+      return async.hasError
+          ? MessageView(
+              icon: StateIcons.error,
+              iconColor: p.accentRed,
+              title: l10n.loadErrorTitle,
+              actionLabel: l10n.retry,
+              onAction: () => ref.invalidate(owmForecastProvider),
+            )
+          : const Center(child: CircularProgressIndicator());
+    }
+    final shown = [for (final s in slots) if (s.time.isAfter(now)) s].take(16).toList();
+    if (shown.isEmpty) return MessageView(icon: StateIcons.empty, title: l10n.forecastDetailEmpty);
+
+    String mm(double v) {
+      final s = v.toStringAsFixed(1);
+      return tr ? s.replaceAll('.', ',') : s;
+    }
+
+    final rows = <Widget>[];
+    int? lastDay;
+    for (final s in shown) {
+      final start = s.time; // Erdek saati (UTC+3): başlangıç = bitiş − 3 sa = UTC bitiş + 0
+      final end = s.time.add(const Duration(hours: 3));
+      if (end.day != lastDay) {
+        lastDay = end.day;
+        rows.add(Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xs),
+          child: Text(
+            '${end.day} ${l10n.monthName('${end.month}')} ${l10n.weekdayShort('${end.weekday}')}',
+            style: AppTypography.label.copyWith(color: p.primary, fontWeight: FontWeight.w700),
+          ),
+        ));
+      }
+      final wet = s.hasRain || s.hasSnow || s.popPercent >= 30;
+      final color = s.popPercent >= 60
+          ? const Color(0xFF1565C0)
+          : s.popPercent >= 30
+              ? const Color(0xFF1E88E5)
+              : p.textSecondary;
+      String hh(DateTime t) => t.hour.toString().padLeft(2, '0');
+      rows.add(Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 92,
+              child: Text('${hh(start)}–${hh(end)}', style: AppTypography.label.copyWith(color: p.textHeading)),
+            ),
+            AppIcon(
+              AppIcons.weather(s.hasSnow ? 'snow' : (wet ? 'rain' : 'cloudy')),
+              size: 22,
+              color: wet ? color : p.textSecondary,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            SizedBox(
+              width: 56,
+              child: Text(
+                '%${s.popPercent}',
+                style: AppTypography.label.copyWith(color: color, fontWeight: FontWeight.w700),
+              ),
+            ),
+            Expanded(
+              child: Text(
+                [
+                  if (s.hasRain) l10n.owmRainAmount(mm(s.rainMm)),
+                  if (s.hasSnow) l10n.owmSnowAmount(mm(s.snowMm)),
+                  if (!s.hasRain && !s.hasSnow) l10n.owmDry,
+                ].join(' · '),
+                style: AppTypography.tabLabel.copyWith(color: p.textSecondary),
+              ),
+            ),
+          ],
+        ),
+      ));
+    }
+    return ListView(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      children: rows,
     );
   }
 }

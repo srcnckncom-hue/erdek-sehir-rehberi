@@ -15,6 +15,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../prayer/data/prayer_repository.dart';
 import '../../prayer/domain/prayer_times.dart';
 import '../../sea/sea.dart';
+import '../data/owm_forecast.dart';
 import '../data/weather_repository.dart';
 import '../domain/moon.dart';
 import '../domain/solunar.dart';
@@ -67,7 +68,8 @@ class _DetailedForecastScreenState extends ConsumerState<DetailedForecastScreen>
     setState(() => _refreshing = true);
     ref
       ..invalidate(currentWeatherProvider)
-      ..invalidate(seaDataProvider);
+      ..invalidate(seaDataProvider)
+      ..invalidate(owmForecastProvider);
     try {
       await ref.read(currentWeatherProvider.future);
     } catch (_) {
@@ -84,6 +86,7 @@ class _DetailedForecastScreenState extends ConsumerState<DetailedForecastScreen>
     final weather = ref.watch(currentWeatherProvider);
     final sea = ref.watch(seaDataProvider).value?.data;
     final prayer = ref.watch(prayerTimesProvider).value?.data;
+    final owm = ref.watch(owmForecastProvider).value ?? const <OwmSlot>[];
     final now = ref.watch(clockProvider)();
     final value = weather.value;
 
@@ -149,7 +152,7 @@ class _DetailedForecastScreenState extends ConsumerState<DetailedForecastScreen>
             key: const Key('forecast_table'),
             columns: [
               for (final h in hours)
-                ForecastColumn.build(h, sea: sea, prayer: prayer, solunarPeriods: periods),
+                ForecastColumn.build(h, sea: sea, prayer: prayer, solunarPeriods: periods, owm: owm),
             ],
             unit: _unit,
           ),
@@ -256,6 +259,7 @@ class ForecastColumn {
     this.sunrise,
     this.sunset,
     this.solunar = 0,
+    this.owm,
   });
 
   factory ForecastColumn.build(
@@ -263,6 +267,7 @@ class ForecastColumn {
     SeaData? sea,
     PrayerTimesData? prayer,
     List<SolunarPeriod> solunarPeriods = const [],
+    List<OwmSlot> owm = const [],
   }) {
     final local = h.erdekTime;
     final date = CalendarDate(local.year, local.month, local.day);
@@ -275,6 +280,7 @@ class ForecastColumn {
       seaHour: sea?.hourNear(h.time.toUtc()),
       sunrise: sunrise != null && sunrise.hour == local.hour ? sunrise : null,
       sunset: sunset != null && sunset.hour == local.hour ? sunset : null,
+      owm: owmSlotAt(owm, h.time.toUtc().add(const Duration(minutes: 30))),
       solunar: Solunar.hourRating(
         h.time.toUtc(),
         solunarPeriods,
@@ -282,6 +288,9 @@ class ForecastColumn {
       ),
     );
   }
+
+  /// OpenWeather 3 saatlik dilim (yağış olasılığı, kar).
+  final OwmSlot? owm;
 
   /// Balık (solunar) puanı: 0 = dönem dışı, 1 = küçük, 2 = büyük, 3 = büyük + yeni ay/dolunay.
   final int solunar;
@@ -356,6 +365,21 @@ class ForecastTable extends StatelessWidget {
         if (mm == null) return t(null);
         if (mm < 0.05) return t('·', style: small);
         return t(dec(mm, 1), style: text.copyWith(color: const Color(0xFF1E88E5), fontWeight: FontWeight.w600));
+      }),
+      _Row(l10n.forecastRowPop, 30, (c) {
+        final pop = c.owm?.popPercent;
+        if (pop == null) return t(null);
+        return t(
+          '$pop',
+          style: pop >= 30 ? text.copyWith(color: const Color(0xFF1E88E5), fontWeight: FontWeight.w600) : small,
+        );
+      }),
+      _Row(l10n.forecastRowSnow, 30, (c) {
+        final o = c.owm;
+        if (o == null) return t(null);
+        // 3 saatlik toplamın saatlik payı.
+        if (!o.hasSnow) return t('·', style: small);
+        return t(dec(o.snowMm / 3, 1), style: text.copyWith(color: const Color(0xFF5C6BC0), fontWeight: FontWeight.w600));
       }),
       _Row(l10n.forecastRowPressure, 30, (c) => t(c.hour.pressureHpa?.round().toString(), style: small)),
       _Row(l10n.forecastRowTemp, 30, (c) => t(c.hour.temperatureC == null ? null : '${c.hour.temperatureC!.round()}°')),

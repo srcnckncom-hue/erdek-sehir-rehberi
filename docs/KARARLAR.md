@@ -333,3 +333,12 @@
 - Atıf: "© EUMETSAT (EUMETView), yağış ürünü: EUMETSAT H SAF". Gizlilik politikasına EUMETSAT eklendi.
 - AÇIK: (1) EUMETView görüntülerinin ticari uygulamada atıfla kullanımı EUMETSAT veri politikasına göre "Essential" kabul ediliyor; H SAF ürününün koşulu ayrıca teyit edilmeli. (2) h40b'nin yağışsız alanları saydam mı çizdiği TestFlight'ta görülmeli; haritayı örtüyorsa stil/saydamlık ayarlanacak.
 - Anasayfa hero: rüzgâr "Poyraz 12 km/s" biçiminde (windNameShort: Yıldız, Poyraz, Gündoğusu, Keşişleme, Kıble, Lodos, Günbatısı, Karayel; İngilizcede N/NE…). Detaylı tahmin ↻ düğmesi de "↻ Yenile" oldu.
+
+## r44 — Yağış/kar olasılığı (%) + canlı katman yakınlaştırma (30.11.2026)
+
+- Kullanıcı: "gerçek zamanlı radar değildir" yazısı kalksın; yüzdeli yağış ve kar tahmini olsun. Canlı yağış uzaklaştırınca görünmüyor.
+- "Yağış tahmini" katmanı → "Yağış/kar %": OpenWeather `/data/2.5/forecast` (ücretsiz, 5 gün / 3 saat) uygulamadan doğrudan, Erdek sabit koordinatıyla. Her dilim: olasılık `pop` (%), `rain.3h`, `snow.3h`. Liste (gün başlıklı, 16 dilim ≈ 48 saat). lib/features/weather/data/owm_forecast.dart (owmForecastProvider, parseOwmForecast, owmSlotAt).
+- Detaylı tahmin tablosuna "Yağış ihtimali, %" ve "Kar, mm" (3 saatlik toplamın saatlik payı) satırları.
+- Notlardan "radar değildir" kaldırıldı. Yine de hiçbir yerde "radar" denmiyor; canlı yağış uydu tahminidir (dürüst kalmak için).
+- Canlı katmanlar: uzaklaştırma Marmara çevresiyle sınırlandı (maxSpanDeg 5; iOS cameraZoomRange, Android minZoomLevel). WMS'e `exceptions=application/vnd.ogc.se_blank` (hata dönen kare boş çizilsin).
+- AÇIK: Windy'deki "radar" kalitesi için gerçek radar verisi gerekir. Seçenekler: (1) MGM radar ürünü için izin/protokol (belediye üzerinden yazı), (2) ücretli sağlayıcı (radar/nowcast karo servisi), (3) EUMETNET OPERA açık radar kompoziti (CC BY 4.0, 5 dk) — Türkiye'nin kapsamda olup olmadığı ve karo üretimi için sunucu gerekip gerekmediği araştırılacak.

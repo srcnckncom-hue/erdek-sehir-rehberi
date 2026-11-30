@@ -1,4 +1,5 @@
 import 'package:erdek_rehberi/features/sea/sea.dart';
+import 'package:erdek_rehberi/features/weather/data/owm_forecast.dart';
 import 'package:erdek_rehberi/features/weather/domain/moon.dart';
 import 'package:erdek_rehberi/features/weather/domain/solunar.dart';
 import 'package:erdek_rehberi/features/weather/domain/weather.dart';
@@ -58,6 +59,30 @@ void main() {
       expect(Solunar.moonBoost(MoonInfo.at(DateTime.utc(2026, 12, 9))), 1);
       expect(Solunar.moonBoost(MoonInfo.at(DateTime.utc(2026, 12, 1, 6))), 0);
     });
+  });
+
+  test('OpenWeather 3 saatlik: olasılık %, yağmur, kar', () {
+    final slots = parseOwmForecast({
+      'list': [
+        {
+          'dt': 1764525600, // 2025-11-30T18:00Z
+          'pop': 0.83,
+          'main': {'temp': 1.2},
+          'rain': {'3h': 0.4},
+          'snow': {'3h': 2.25},
+        },
+        {'dt': 1764536400, 'pop': 0},
+        {'pop': 1},
+      ],
+    });
+    expect(slots, hasLength(2));
+    expect(slots.first.popPercent, 83);
+    expect(slots.first.hasSnow, isTrue);
+    expect(slots.first.snowMm, 2.25);
+    expect(slots.last.hasRain, isFalse);
+    expect(owmSlotAt(slots, DateTime.utc(2025, 11, 30, 16, 30))?.popPercent, 83);
+    expect(owmSlotAt(slots, DateTime.utc(2025, 11, 30, 19, 30))?.popPercent, 0);
+    expect(owmSlotAt(slots, DateTime.utc(2025, 11, 30, 14, 30)), isNull);
   });
 
   test('rüzgâr birimleri', () {
@@ -143,6 +168,10 @@ void main() {
     await tester.tap(find.byKey(const Key('rain_map_refresh')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('rain_map_time')), findsOneWidget);
+
+    await tester.tap(find.text('Yağış/kar %'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tahmin: OpenWeather'), findsOneWidget);
 
     expect(rainTileUrl(RainLayer.satellite, ''), contains('layers=mtg_fd:ir105_hrfi'));
     expect(rainTileUrl(RainLayer.rain, ''), contains('layers=mtg_fd:h40b'));
