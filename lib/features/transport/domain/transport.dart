@@ -86,6 +86,7 @@ class TransportRoute {
     this.note,
     this.isOutbound = true,
     this.isSample = false,
+    this.stops = const [],
   });
 
   factory TransportRoute.fromJson(Map<String, dynamic> json) => TransportRoute(
@@ -99,6 +100,7 @@ class TransportRoute {
         note: json['note'] as String?,
         isOutbound: (json['direction'] as String? ?? 'outbound') == 'outbound',
         isSample: json['isSample'] as bool? ?? false,
+        stops: [for (final s in json['stops'] as List<dynamic>? ?? const []) s as String],
         timetables: (json['timetables'] as List<dynamic>)
             .map((e) => Timetable.fromJson(e as Map<String, dynamic>))
             .toList(),
@@ -119,6 +121,9 @@ class TransportRoute {
   /// Bu hattın saatleri henüz örnek.
   final bool isSample;
   final List<Timetable> timetables;
+
+  /// Sırasıyla duraklar (yalnızca ad; ör. "Pazar Alanı").
+  final List<String> stops;
 
   Timetable? timetableFor(CalendarDate date) =>
       timetables.where((t) => t.isActiveOn(date)).firstOrNull;

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 FILES = [
     "pharmacy", "prayer_times", "transport", "contacts", "announcements", "places", "history",
-    "businesses", "social", "sea", "stories", "appearance", "events", "outages",
+    "businesses", "social", "sea", "stories", "appearance", "events", "outages", "markets", "trips", "services",
 ]
 
 errors: list[str] = []
@@ -136,6 +136,24 @@ def check_outages(d):
             err("outages", f"{o['id']}: bitiş başlangıçtan sonra olmalı")
 
 
+def check_markets(d):
+    for x in dupes([m["id"] for m in d["markets"]]):
+        err("markets", f"pazar kimliği birden fazla kez tanımlı: {x}")
+    for m in d["markets"]:
+        if "endTime" in m and "startTime" in m and m["endTime"] <= m["startTime"]:
+            err("markets", f"{m['name']}: bitiş saati başlangıçtan sonra olmalı")
+
+
+def check_trips(d):
+    for x in dupes([t["id"] for t in d["trips"]]):
+        err("trips", f"rota kimliği birden fazla kez tanımlı: {x}")
+
+
+def check_services(d):
+    for x in dupes([p["id"] for p in d["points"]]):
+        err("services", f"nokta kimliği birden fazla kez tanımlı: {x}")
+
+
 def check_sea(d):
     dates = [x["date"] for x in d["days"]]
     if dates != sorted(dates):
@@ -159,6 +177,9 @@ CHECKS = {
     "appearance": lambda d: None,
     "events": check_events,
     "outages": check_outages,
+    "markets": check_markets,
+    "trips": check_trips,
+    "services": check_services,
 }
 
 

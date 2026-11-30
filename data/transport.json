@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "isSample": false,
-  "updatedAt": "2026-11-21T09:30:00+03:00",
-  "source": "Feribot: Gestaş Güney Marmara tarifesi (kullanıcıdan, 21.11.2026). Otobüs ve şehir içi: ÖRNEK VERİ.",
+  "updatedAt": "2026-11-22T20:15:00+03:00",
+  "source": "Feribot: Gestaş Güney Marmara tarifesi (kullanıcıdan, 21.11.2026). Erdek–Bandırma otobüsü: Balıkesir Büyükşehir Belediyesi tarifesi (kullanıcıdan, 22.11.2026). Şehir içi Otogar–Kamplar ve Kurbağalıdere–Havuzlu Meydan, Havuzlu Meydan–Kızarandere, Havuzlu Meydan–Çeltikçi–Hamamlı, Balıklı ring: Balıkesir Büyükşehir Belediyesi (kullanıcıdan, 22.11.2026). Erdek–Balıkesir otobüsü: ÖRNEK VERİ.",
   "data": {
     "routes": [
       {
@@ -449,16 +449,30 @@
       {
         "id": "erdek-bandirma",
         "mode": "bus",
-        "title": "Erdek – Bandırma",
-        "from": "Erdek Otogarı",
+        "direction": "outbound",
+        "title": "Erdek → Bandırma",
+        "from": "Erdek",
         "to": "Bandırma",
-        "note": "ÖRNEK VERİ — gerçek bilgiyle değiştirilecek",
+        "operator": "Balıkesir Büyükşehir Belediyesi",
+        "note": "Balıkesir Büyükşehir Belediyesi (BTT). Hafta içi ve hafta sonu aynı tarife; Balkart geçerli. Ücretsiz seferler işaretlidir.",
         "timetables": [
           {
-            "name": "Genel tarife (ÖRNEK)",
-            "validFrom": "2026-01-01",
+            "name": "Güncel tarife",
+            "validFrom": "2026-11-22",
             "validTo": "2027-12-31",
             "departures": [
+              {
+                "time": "06:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
               {
                 "time": "07:00",
                 "days": [
@@ -467,7 +481,21 @@
                   3,
                   4,
                   5,
-                  6
+                  6,
+                  7
+                ],
+                "note": "Ücretsiz sefer"
+              },
+              {
+                "time": "07:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
                 ]
               },
               {
@@ -478,7 +506,20 @@
                   3,
                   4,
                   5,
-                  6
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "08:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
                 ]
               },
               {
@@ -489,7 +530,8 @@
                   3,
                   4,
                   5,
-                  6
+                  6,
+                  7
                 ]
               },
               {
@@ -500,7 +542,8 @@
                   3,
                   4,
                   5,
-                  6
+                  6,
+                  7
                 ]
               },
               {
@@ -511,7 +554,8 @@
                   3,
                   4,
                   5,
-                  6
+                  6,
+                  7
                 ]
               },
               {
@@ -522,7 +566,8 @@
                   3,
                   4,
                   5,
-                  6
+                  6,
+                  7
                 ]
               },
               {
@@ -533,7 +578,8 @@
                   3,
                   4,
                   5,
-                  6
+                  6,
+                  7
                 ]
               },
               {
@@ -544,7 +590,8 @@
                   3,
                   4,
                   5,
-                  6
+                  6,
+                  7
                 ]
               },
               {
@@ -555,8 +602,10 @@
                   3,
                   4,
                   5,
-                  6
-                ]
+                  6,
+                  7
+                ],
+                "note": "Ücretsiz sefer"
               },
               {
                 "time": "16:00",
@@ -566,7 +615,8 @@
                   3,
                   4,
                   5,
-                  6
+                  6,
+                  7
                 ]
               },
               {
@@ -577,7 +627,20 @@
                   3,
                   4,
                   5,
-                  6
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "17:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
                 ]
               },
               {
@@ -588,7 +651,20 @@
                   3,
                   4,
                   5,
-                  6
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "18:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
                 ]
               },
               {
@@ -599,7 +675,20 @@
                   3,
                   4,
                   5,
-                  6
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "19:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
                 ]
               },
               {
@@ -610,50 +699,346 @@
                   3,
                   4,
                   5,
-                  6
+                  6,
+                  7
                 ]
+              },
+              {
+                "time": "20:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "21:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "22:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bandirma-erdek",
+        "mode": "bus",
+        "direction": "inbound",
+        "title": "Bandırma → Erdek",
+        "from": "Bandırma",
+        "to": "Erdek",
+        "operator": "Balıkesir Büyükşehir Belediyesi",
+        "note": "Balıkesir Büyükşehir Belediyesi (BTT). Hafta içi ve hafta sonu aynı tarife; Balkart geçerli. Ücretsiz seferler işaretlidir.",
+        "timetables": [
+          {
+            "name": "Güncel tarife",
+            "validFrom": "2026-11-22",
+            "validTo": "2027-12-31",
+            "departures": [
+              {
+                "time": "07:05",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "07:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "08:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "note": "Ücretsiz sefer"
               },
               {
                 "time": "08:30",
                 "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
                   7
                 ]
               },
               {
-                "time": "10:30",
+                "time": "09:00",
                 "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
                   7
                 ]
               },
               {
-                "time": "12:30",
+                "time": "10:00",
                 "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
                   7
                 ]
               },
               {
-                "time": "14:30",
+                "time": "11:00",
                 "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
                   7
                 ]
               },
               {
-                "time": "16:30",
+                "time": "12:00",
                 "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "13:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "14:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "15:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "16:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "17:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "note": "Ücretsiz sefer"
+              },
+              {
+                "time": "17:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "18:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
                   7
                 ]
               },
               {
                 "time": "18:30",
                 "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "19:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "19:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "20:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "20:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "21:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "22:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "23:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
                   7
                 ]
               }
             ]
           }
-        ],
-        "isSample": true,
-        "direction": "outbound"
+        ]
       },
       {
         "id": "erdek-balikesir",
@@ -865,162 +1250,48 @@
         "direction": "outbound"
       },
       {
-        "id": "sehirici-1-gidis",
+        "id": "sehirici-otogar-kamplar",
         "mode": "city",
         "direction": "outbound",
-        "isSample": true,
-        "title": "ÖRNEK Hat 1: Merkez → ÖRNEK Mahalle A",
-        "from": "Erdek Merkez",
-        "to": "ÖRNEK Mahalle A",
+        "title": "Otogar → Kamplar (Ay Kamping)",
+        "from": "Otogar (Atatürk Mahallesi Muhtarlığı)",
+        "to": "Ay Kamping",
         "operator": "Balıkesir Büyükşehir Belediyesi",
-        "note": "ÖRNEK VERİ — Balıkesir Büyükşehir Belediyesi Erdek içi hat saatleriyle değiştirilecek.",
+        "note": "Saatler ilk duraktan kalkış saatidir.",
+        "stops": [
+          "Atatürk Mahallesi Muhtarlığı",
+          "Yıldız Sokak",
+          "Piri Reis Caddesi Ihlamur Sokak",
+          "Erdek Plajı",
+          "13. Sokak",
+          "Erdek Alevok",
+          "Pazar Alanı",
+          "Kafkas Otel",
+          "Erdek Arlina",
+          "Erdek Agrigento",
+          "Piri Reis Caddesi",
+          "Ersoy Sitesi",
+          "Cansever Sitesi",
+          "2. Birlik Sitesi",
+          "Polem Erdek",
+          "Ay Kamping"
+        ],
         "timetables": [
           {
-            "name": "Genel tarife (ÖRNEK)",
-            "validFrom": "2026-01-01",
-            "validTo": "2027-12-31",
+            "name": "Kış tarifesi",
+            "validFrom": "2026-11-22",
+            "validTo": "2027-03-31",
             "departures": [
               {
-                "time": "07:00",
+                "time": "08:00",
                 "days": [
                   1,
                   2,
                   3,
                   4,
                   5,
-                  6
-                ]
-              },
-              {
-                "time": "08:30",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "10:00",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "12:00",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "14:00",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "16:00",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "18:00",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "20:00",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "07:00",
-                "days": [
+                  6,
                   7
-                ]
-              },
-              {
-                "time": "10:00",
-                "days": [
-                  7
-                ]
-              },
-              {
-                "time": "14:00",
-                "days": [
-                  7
-                ]
-              },
-              {
-                "time": "18:00",
-                "days": [
-                  7
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "sehirici-1-donus",
-        "mode": "city",
-        "direction": "inbound",
-        "isSample": true,
-        "title": "ÖRNEK Hat 1: ÖRNEK Mahalle A → Merkez",
-        "from": "ÖRNEK Mahalle A",
-        "to": "Erdek Merkez",
-        "operator": "Balıkesir Büyükşehir Belediyesi",
-        "note": "ÖRNEK VERİ — Balıkesir Büyükşehir Belediyesi Erdek içi hat saatleriyle değiştirilecek.",
-        "timetables": [
-          {
-            "name": "Genel tarife (ÖRNEK)",
-            "validFrom": "2026-01-01",
-            "validTo": "2027-12-31",
-            "departures": [
-              {
-                "time": "07:30",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
                 ]
               },
               {
@@ -1031,370 +1302,20 @@
                   3,
                   4,
                   5,
-                  6
-                ]
-              },
-              {
-                "time": "10:30",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "12:30",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "14:30",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "16:30",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "18:30",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "20:30",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "07:30",
-                "days": [
+                  6,
                   7
                 ]
               },
               {
-                "time": "10:30",
+                "time": "10:00",
                 "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
                   7
-                ]
-              },
-              {
-                "time": "14:30",
-                "days": [
-                  7
-                ]
-              },
-              {
-                "time": "18:30",
-                "days": [
-                  7
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "sehirici-2-gidis",
-        "mode": "city",
-        "direction": "outbound",
-        "isSample": true,
-        "title": "ÖRNEK Hat 2: Merkez → ÖRNEK Mahalle B",
-        "from": "Erdek Merkez",
-        "to": "ÖRNEK Mahalle B",
-        "operator": "Balıkesir Büyükşehir Belediyesi",
-        "note": "ÖRNEK VERİ — Balıkesir Büyükşehir Belediyesi Erdek içi hat saatleriyle değiştirilecek.",
-        "timetables": [
-          {
-            "name": "Genel tarife (ÖRNEK)",
-            "validFrom": "2026-01-01",
-            "validTo": "2027-12-31",
-            "departures": [
-              {
-                "time": "07:15",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "09:15",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "11:15",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "13:15",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "15:15",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "17:15",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "19:15",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "07:15",
-                "days": [
-                  7
-                ]
-              },
-              {
-                "time": "11:15",
-                "days": [
-                  7
-                ]
-              },
-              {
-                "time": "15:15",
-                "days": [
-                  7
-                ]
-              },
-              {
-                "time": "19:15",
-                "days": [
-                  7
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "sehirici-2-donus",
-        "mode": "city",
-        "direction": "inbound",
-        "isSample": true,
-        "title": "ÖRNEK Hat 2: ÖRNEK Mahalle B → Merkez",
-        "from": "ÖRNEK Mahalle B",
-        "to": "Erdek Merkez",
-        "operator": "Balıkesir Büyükşehir Belediyesi",
-        "note": "ÖRNEK VERİ — Balıkesir Büyükşehir Belediyesi Erdek içi hat saatleriyle değiştirilecek.",
-        "timetables": [
-          {
-            "name": "Genel tarife (ÖRNEK)",
-            "validFrom": "2026-01-01",
-            "validTo": "2027-12-31",
-            "departures": [
-              {
-                "time": "07:45",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "09:45",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "11:45",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "13:45",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "15:45",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "17:45",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "19:45",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "07:45",
-                "days": [
-                  7
-                ]
-              },
-              {
-                "time": "11:45",
-                "days": [
-                  7
-                ]
-              },
-              {
-                "time": "15:45",
-                "days": [
-                  7
-                ]
-              },
-              {
-                "time": "19:45",
-                "days": [
-                  7
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "sehirici-3-gidis",
-        "mode": "city",
-        "direction": "outbound",
-        "isSample": true,
-        "title": "ÖRNEK Hat 3: Merkez → ÖRNEK Mahalle C",
-        "from": "Erdek Merkez",
-        "to": "ÖRNEK Mahalle C",
-        "operator": "Balıkesir Büyükşehir Belediyesi",
-        "note": "ÖRNEK VERİ — Balıkesir Büyükşehir Belediyesi Erdek içi hat saatleriyle değiştirilecek.",
-        "timetables": [
-          {
-            "name": "Genel tarife (ÖRNEK)",
-            "validFrom": "2026-01-01",
-            "validTo": "2027-12-31",
-            "departures": [
-              {
-                "time": "08:00",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
                 ]
               },
               {
@@ -1405,7 +1326,68 @@
                   3,
                   4,
                   5,
-                  6
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "11:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "12:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "12:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "13:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "13:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
                 ]
               },
               {
@@ -1416,7 +1398,68 @@
                   3,
                   4,
                   5,
-                  6
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "14:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "15:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "15:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "16:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "16:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
                 ]
               },
               {
@@ -1427,18 +1470,103 @@
                   3,
                   4,
                   5,
-                  6
-                ]
-              },
-              {
-                "time": "08:00",
-                "days": [
+                  6,
                   7
                 ]
               },
               {
-                "time": "14:00",
+                "time": "17:30",
                 "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "18:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "18:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "19:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "20:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "21:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "22:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "23:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
                   7
                 ]
               }
@@ -1447,74 +1575,1111 @@
         ]
       },
       {
-        "id": "sehirici-3-donus",
+        "id": "sehirici-kamplar-otogar",
         "mode": "city",
         "direction": "inbound",
-        "isSample": true,
-        "title": "ÖRNEK Hat 3: ÖRNEK Mahalle C → Merkez",
-        "from": "ÖRNEK Mahalle C",
-        "to": "Erdek Merkez",
+        "title": "Kamplar (Ay Kamping) → Otogar",
+        "from": "Ay Kamping",
+        "to": "Yalı Camii",
         "operator": "Balıkesir Büyükşehir Belediyesi",
-        "note": "ÖRNEK VERİ — Balıkesir Büyükşehir Belediyesi Erdek içi hat saatleriyle değiştirilecek.",
+        "note": "Saatler Ay Kamping'den kalkış saatidir. 10:45 seferi yalnızca hafta içi.",
+        "stops": [
+          "Ay Kamping",
+          "Polem Erdek",
+          "2. Birlik Sitesi",
+          "Cansever Sitesi",
+          "Piri Reis Caddesi",
+          "Erdek Arlina",
+          "Piri Reis Caddesi 10. Sokak",
+          "Piri Reis Caddesi 8. Sokak",
+          "Pazar Alanı",
+          "Erdek Alevok",
+          "Erdek Besob",
+          "Erdek Plajı",
+          "Piri Reis Caddesi Ihlamur Sokak",
+          "Şehit Mehmet Sokak",
+          "Gül Sokak",
+          "Erdek Sahil",
+          "Yalı Camii"
+        ],
         "timetables": [
           {
-            "name": "Genel tarife (ÖRNEK)",
-            "validFrom": "2026-01-01",
-            "validTo": "2027-12-31",
+            "name": "Kış tarifesi",
+            "validFrom": "2026-11-22",
+            "validTo": "2027-03-31",
             "departures": [
               {
-                "time": "08:40",
+                "time": "08:15",
                 "days": [
                   1,
                   2,
                   3,
                   4,
                   5,
-                  6
-                ]
-              },
-              {
-                "time": "11:40",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "14:40",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "17:40",
-                "days": [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5,
-                  6
-                ]
-              },
-              {
-                "time": "08:40",
-                "days": [
+                  6,
                   7
                 ]
               },
               {
-                "time": "14:40",
+                "time": "09:15",
                 "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "10:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "10:45",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              },
+              {
+                "time": "11:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "11:45",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "12:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "12:45",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "13:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "13:45",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "14:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "14:45",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "15:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "15:45",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "16:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "16:45",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "17:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "17:45",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "18:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "18:45",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "19:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "20:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "21:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "22:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "23:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sehirici-kurbagalidere-havuzlu",
+        "mode": "city",
+        "direction": "outbound",
+        "title": "Kurbağalıdere → Havuzlu Meydan",
+        "from": "Kurbağalıdere Caddesi",
+        "to": "İlçe Nüfus Müdürlüğü (Havuzlu Meydan)",
+        "operator": "Balıkesir Büyükşehir Belediyesi",
+        "note": "Saatler Kurbağalıdere Caddesi'nden kalkış saatidir.",
+        "stops": [
+          "Kurbağalıdere Caddesi",
+          "Zeytinli Mahallesi Muhtarlığı",
+          "Atatürk İlköğretim Okulu",
+          "Reşit Mazhar Ertüzün Anaokulu",
+          "Kültür Sokak",
+          "Turgut Özal Bulvarı Nurettin Meriç Sokak",
+          "Adnan Menderes Caddesi Migros",
+          "Atatürk Mahallesi Muhtarlığı",
+          "İlçe Nüfus Müdürlüğü"
+        ],
+        "timetables": [
+          {
+            "name": "Kış tarifesi",
+            "validFrom": "2026-11-22",
+            "validTo": "2027-03-31",
+            "departures": [
+              {
+                "time": "08:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "09:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "10:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "11:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "12:10",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              },
+              {
+                "time": "12:30",
+                "days": [
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "12:40",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              },
+              {
+                "time": "13:05",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              },
+              {
+                "time": "13:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "14:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "15:30",
+                "days": [
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "15:45",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              },
+              {
+                "time": "16:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "17:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "18:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "19:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "20:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "21:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sehirici-havuzlu-kurbagalidere",
+        "mode": "city",
+        "direction": "inbound",
+        "title": "Havuzlu Meydan → Kurbağalıdere",
+        "from": "İlçe Nüfus Müdürlüğü (Havuzlu Meydan)",
+        "to": "Kemal Balıkesir Caddesi",
+        "operator": "Balıkesir Büyükşehir Belediyesi",
+        "note": "Dönüş yönü için ayrı saat yayımlanmamıştır.",
+        "stops": [
+          "İlçe Nüfus Müdürlüğü",
+          "Asiye Tozun Sitesi",
+          "Kurbağalı Sahil",
+          "Kemal Balıkesir Caddesi 1. Sokak",
+          "Kemal Balıkesir Caddesi"
+        ],
+        "timetables": [
+          {
+            "name": "Kış tarifesi",
+            "validFrom": "2026-11-22",
+            "validTo": "2027-03-31",
+            "departures": []
+          }
+        ]
+      },
+      {
+        "id": "sehirici-havuzlu-kizarandere",
+        "mode": "city",
+        "direction": "outbound",
+        "title": "Havuzlu Meydan → Kızarandere",
+        "from": "İlçe Nüfus Müdürlüğü (Havuzlu Meydan)",
+        "to": "Kızarandere",
+        "operator": "Balıkesir Büyükşehir Belediyesi",
+        "note": "Saatler İlçe Nüfus Müdürlüğü durağından kalkış saatidir.",
+        "stops": [
+          "İlçe Nüfus Müdürlüğü",
+          "Yalı Camii",
+          "18 Eylül Stadı",
+          "Tapu Müdürlüğü",
+          "Adnan Menderes Caddesi Migros",
+          "İtfaiye Müdürlüğü",
+          "300 Evler Sokak",
+          "Düşler Parkı",
+          "İnönü Caddesi",
+          "İstiklal İlköğretim Okulu",
+          "100 Evler Caddesi 9. Sokak",
+          "Hacı Eminbey Camii",
+          "Erdek Anadolu Lisesi",
+          "Dede Korkut Caddesi"
+        ],
+        "timetables": [
+          {
+            "name": "Kış tarifesi",
+            "validFrom": "2026-11-22",
+            "validTo": "2027-03-31",
+            "departures": [
+              {
+                "time": "08:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "08:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              },
+              {
+                "time": "09:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "10:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "11:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "11:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "12:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "12:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "13:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "13:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "14:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "14:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "15:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "15:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "16:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "16:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "17:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "17:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "18:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "18:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "19:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "20:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "21:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "22:00",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sehirici-kizarandere-havuzlu",
+        "mode": "city",
+        "direction": "inbound",
+        "title": "Kızarandere → Havuzlu Meydan",
+        "from": "Seyrantepe Erkek Öğrenci Yurdu",
+        "to": "İlçe Nüfus Müdürlüğü (Havuzlu Meydan)",
+        "operator": "Balıkesir Büyükşehir Belediyesi",
+        "note": "Dönüş yönü için ayrı saat yayımlanmamıştır.",
+        "stops": [
+          "Seyrantepe Erkek Öğrenci Yurdu",
+          "Kurtuluş Sokak",
+          "Kızarandere Caddesi",
+          "Kızarandere Abu Hanife Camii",
+          "Akasya Sokak",
+          "Zübeyde Hanım Caddesi",
+          "Tuncay Paça Çeşmesi",
+          "Erdek Sahil",
+          "İlçe Nüfus Müdürlüğü"
+        ],
+        "timetables": [
+          {
+            "name": "Kış tarifesi",
+            "validFrom": "2026-11-22",
+            "validTo": "2027-03-31",
+            "departures": []
+          }
+        ]
+      },
+      {
+        "id": "sehirici-havuzlu-celtikci-hamamli",
+        "mode": "city",
+        "direction": "outbound",
+        "title": "Havuzlu Meydan → Çeltikçi – Hamamlı",
+        "from": "İlçe Nüfus Müdürlüğü (Havuzlu Meydan)",
+        "to": "Hamamlı Köyü",
+        "operator": "Balıkesir Büyükşehir Belediyesi",
+        "note": "Yalnızca pazartesi günleri çalışır.",
+        "stops": [
+          "İlçe Nüfus Müdürlüğü",
+          "Yalı Camii",
+          "18 Eylül Stadı",
+          "Tapu Müdürlüğü",
+          "Çeltikçi Köyü",
+          "Hamamlı Köyü"
+        ],
+        "timetables": [
+          {
+            "name": "Kış tarifesi",
+            "validFrom": "2026-11-22",
+            "validTo": "2027-03-31",
+            "departures": [
+              {
+                "time": "09:45",
+                "days": [
+                  1
+                ]
+              },
+              {
+                "time": "14:45",
+                "days": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sehirici-hamamli-celtikci-havuzlu",
+        "mode": "city",
+        "direction": "inbound",
+        "title": "Hamamlı – Çeltikçi → Havuzlu Meydan",
+        "from": "Hamamlı Köyü",
+        "to": "İlçe Nüfus Müdürlüğü (Havuzlu Meydan)",
+        "operator": "Balıkesir Büyükşehir Belediyesi",
+        "note": "Yalnızca pazartesi günleri çalışır. Saatler Hamamlı Köyü'nden kalkış saatidir.",
+        "stops": [
+          "Hamamlı Köyü",
+          "Çeltikçi Köyü",
+          "İlçe Emniyet Müdürlüğü (Trafik Asayiş)",
+          "Atatürk Mahallesi Muhtarlığı",
+          "İlçe Nüfus Müdürlüğü"
+        ],
+        "timetables": [
+          {
+            "name": "Kış tarifesi",
+            "validFrom": "2026-11-22",
+            "validTo": "2027-03-31",
+            "departures": [
+              {
+                "time": "10:00",
+                "days": [
+                  1
+                ]
+              },
+              {
+                "time": "15:00",
+                "days": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sehirici-balikli-ring",
+        "mode": "city",
+        "direction": "outbound",
+        "title": "Balıklı – Paşalimanı – Harmanlı – Poyrazlı – Tuzla (Ring)",
+        "from": "Balıklı Adası",
+        "to": "Balıklı Adası",
+        "operator": "Balıkesir Büyükşehir Belediyesi",
+        "note": "Ring hattı: aynı duraktan kalkıp aynı durağa döner. Saatler her gün geçerlidir.",
+        "stops": [
+          "Balıklı Adası 10",
+          "Harmanlı",
+          "Balıklı Adası 12",
+          "Balıklı Adası 13"
+        ],
+        "timetables": [
+          {
+            "name": "Kış tarifesi",
+            "validFrom": "2026-11-22",
+            "validTo": "2027-03-31",
+            "departures": [
+              {
+                "time": "07:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "12:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "13:30",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "15:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "17:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "time": "20:15",
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
                   7
                 ]
               }

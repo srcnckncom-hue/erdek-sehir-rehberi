@@ -3,6 +3,11 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+
+import '../../features/explore/presentation/ataturk_screen.dart';
+
+import '../../features/erdekspor/erdekspor_screen.dart';
+
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -17,7 +22,10 @@ import '../../features/weather/presentation/weather_screen.dart';
 import '../../features/map/map_screen.dart';
 import '../../features/nearby/nearby_screen.dart';
 import '../../features/emergency/emergency_screen.dart';
+import '../../features/beaches/beaches_screen.dart';
+import '../../features/trips/trips_screen.dart';
 import '../../features/events/events_screen.dart';
+import '../../features/markets/markets_screen.dart';
 import '../../features/outages/outages_screen.dart';
 import '../../features/favorites/favorites_screen.dart';
 import '../../l10n/app_localizations.dart';
@@ -79,11 +87,35 @@ class AppDrawer extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             _NavRow(
+              key: const Key('drawer_markets'),
+              icon: AppIcons.market,
+              color: p.iconPurple,
+              title: l10n.marketsTitle,
+              onTap: () => _push(context, const MarketsScreen()),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _NavRow(
               key: const Key('drawer_events'),
               icon: AppIcons.event,
               color: p.iconOrange,
               title: l10n.eventsTitle,
               onTap: () => _push(context, const EventsScreen()),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _NavRow(
+              key: const Key('drawer_trips'),
+              icon: AppIcons.trips,
+              color: p.mint.foreground,
+              title: l10n.tripsTitle,
+              onTap: () => _push(context, const TripsScreen()),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _NavRow(
+              key: const Key('drawer_beaches'),
+              icon: AppIcons.placeBeach,
+              color: p.aqua.foreground,
+              title: l10n.beachesTitle,
+              onTap: () => _push(context, const BeachesScreen()),
             ),
             const SizedBox(height: AppSpacing.sm),
             _NavRow(
@@ -98,6 +130,22 @@ class AppDrawer extends ConsumerWidget {
               color: p.iconPurple,
               title: l10n.historyTitle,
               onTap: () => _push(context, const HistoryScreen()),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _NavRow(
+              key: const Key('drawer_ataturk'),
+              icon: AppIcons.ataturk,
+              color: p.accentRed,
+              title: l10n.ataturkTitle,
+              onTap: () => _push(context, const AtaturkScreen()),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _NavRow(
+              key: const Key('drawer_erdekspor'),
+              icon: AppIcons.erdekspor,
+              color: p.accentRed,
+              title: l10n.erdeksporTitle,
+              onTap: () => _push(context, const ErdeksporScreen()),
             ),
             const SizedBox(height: AppSpacing.sm),
             _NavRow(
@@ -161,6 +209,21 @@ class AppDrawer extends ConsumerWidget {
                 SegmentOption(value: ThemeMode.light, label: l10n.themeLight, icon: AppIcons.themeLight),
                 SegmentOption(value: ThemeMode.dark, label: l10n.themeDark, icon: AppIcons.themeDark),
                 SegmentOption(value: ThemeMode.system, label: l10n.themeSystem, icon: AppIcons.themeSystem),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            Text(
+              l10n.languageTitle,
+              style: AppTypography.label.copyWith(color: p.textSecondary),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            SegmentedPills<String>(
+              key: const Key('drawer_language'),
+              selected: ref.watch(localeProvider).languageCode,
+              onSelected: (code) => ref.read(localeProvider.notifier).setLocale(Locale(code)),
+              options: [
+                SegmentOption(value: 'tr', label: l10n.languageTurkish, icon: AppIcons.language),
+                SegmentOption(value: 'en', label: l10n.languageEnglish, icon: AppIcons.language),
               ],
             ),
             const SizedBox(height: AppSpacing.xxl),

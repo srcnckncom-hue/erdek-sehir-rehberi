@@ -56,4 +56,20 @@ void main() {
     final next = upcomingDepartures(route, DateTime(2026, 11, 23, 9), limit: 1);
     expect(next.single.departure.time.toString(), '16:00');
   });
+
+  test('duraklar sırasıyla okunur', () {
+    final r = TransportRoute.fromJson({
+      'id': 'c',
+      'mode': 'city',
+      'title': 'A → B',
+      'from': 'A',
+      'to': 'B',
+      'stops': ['A', 'Pazar Alanı', 'B'],
+      'timetables': [
+        {'name': 'T', 'validFrom': '2026-01-01', 'validTo': '2027-12-31', 'departures': <dynamic>[]},
+      ],
+    });
+    expect(r.stops, ['A', 'Pazar Alanı', 'B']);
+    expect(route.stops, isEmpty);
+  });
 }

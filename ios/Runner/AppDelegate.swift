@@ -1,3 +1,4 @@
+import AppIntents
 import CoreLocation
 import EventKit
 import EventKitUI
@@ -264,6 +265,12 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
     let status = CLLocationManager().authorizationStatus
     map.showsUserLocation = status == .authorizedWhenInUse || status == .authorizedAlways
     setPins(params?["pins"] as? [[String: Any]] ?? [])
+    // Gezi rotası: çizgi (enlem, boylam çiftleri) + tümünü sığdır.
+    if let path = params?["path"] as? [[Double]] {
+      let coords = path.compactMap { $0.count == 2 ? CLLocationCoordinate2D(latitude: $0[0], longitude: $0[1]) : nil }
+      if coords.count > 1 { map.addOverlay(MKPolyline(coordinates: coords, count: coords.count)) }
+    }
+    if params?["fit"] as? Bool == true { fitAll() }
     channel.setMethodCallHandler { [weak self] call, result in
       guard let self else { return }
       if call.method == "setPins" {
@@ -276,6 +283,26 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
   }
 
   func view() -> UIView { map }
+
+  /// İğneler ve rota çizgisi ekrana sığsın.
+  private func fitAll() {
+    var rect = MKMapRect.null
+    for annotation in map.annotations where annotation is ErdekPin {
+      let point = MKMapPoint(annotation.coordinate)
+      rect = rect.union(MKMapRect(x: point.x, y: point.y, width: 1, height: 1))
+    }
+    for overlay in map.overlays { rect = rect.union(overlay.boundingMapRect) }
+    guard !rect.isNull else { return }
+    map.setVisibleMapRect(rect, edgePadding: UIEdgeInsets(top: 48, left: 48, bottom: 48, right: 48), animated: false)
+  }
+
+  func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+    guard let line = overlay as? MKPolyline else { return MKOverlayRenderer(overlay: overlay) }
+    let renderer = MKPolylineRenderer(polyline: line)
+    renderer.strokeColor = UIColor(red: 0.15, green: 0.56, blue: 0.77, alpha: 0.9)
+    renderer.lineWidth = 4
+    return renderer
+  }
 
   private func setPins(_ items: [[String: Any]]) {
     map.removeAnnotations(map.annotations.filter { $0 is ErdekPin })
@@ -303,7 +330,15 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
     view.annotation = pin
     view.canShowCallout = true
     view.rightCalloutAccessoryView = UIButton(type: .detailDisclosure)
+    view.glyphText = nil
     switch pin.kind {
+    case "stop":
+      // Rota durağı: numaralı yeşil iğne ("stop:3" → 3), balonda düğme yok.
+      view.markerTintColor = UIColor(red: 0.13, green: 0.55, blue: 0.35, alpha: 1)
+      view.glyphImage = nil
+      view.glyphText = pin.id.split(separator: ":").last.map(String.init)
+      view.rightCalloutAccessoryView = nil
+      view.displayPriority = .required
     case "pharmacy":
       view.markerTintColor = UIColor(red: 0.78, green: 0.11, blue: 0.09, alpha: 1)
       view.glyphImage = UIImage(systemName: "cross.case.fill")
@@ -312,6 +347,20 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
       view.markerTintColor = UIColor(red: 0.93, green: 0.41, blue: 0.11, alpha: 1)
       view.glyphImage = UIImage(systemName: "storefront.fill")
       view.displayPriority = .defaultHigh
+    // Hizmet noktaları (taksi, ATM, otopark, WC, şarj, akaryakıt): sıkışınca önce bunlar gizlenir.
+    case "taxi", "atm", "parking", "wc", "charging", "fuel":
+      let style: [String: (UIColor, String)] = [
+        "taxi": (UIColor(red: 0.96, green: 0.70, blue: 0.0, alpha: 1), "car.fill"),
+        "atm": (UIColor(red: 0.13, green: 0.55, blue: 0.35, alpha: 1), "banknote.fill"),
+        "parking": (UIColor(red: 0.16, green: 0.38, blue: 0.85, alpha: 1), "parkingsign"),
+        "wc": (UIColor(red: 0.10, green: 0.60, blue: 0.65, alpha: 1), "toilet.fill"),
+        "charging": (UIColor(red: 0.45, green: 0.30, blue: 0.80, alpha: 1), "bolt.car.fill"),
+        "fuel": (UIColor(red: 0.80, green: 0.20, blue: 0.25, alpha: 1), "fuelpump.fill"),
+      ]
+      let (color, symbol) = style[pin.kind]!
+      view.markerTintColor = color
+      view.glyphImage = UIImage(systemName: symbol) ?? UIImage(systemName: "mappin")
+      view.displayPriority = .defaultLow
     default:
       view.markerTintColor = UIColor(red: 0.15, green: 0.56, blue: 0.77, alpha: 1)
       view.glyphImage = UIImage(systemName: "mappin.and.ellipse")
@@ -392,3 +441,131 @@ final class CalendarPresenter: NSObject, EKEventEditViewDelegate {
     pending = nil
   }
 }
+
+// MARK: - Siri ve Kısayollar
+
+// "Hey Siri, Erdek Rehberi nöbetçi eczane" gibi; uygulamayı açmadan cevap verir.
+// Veri, widget'larla aynı App Group kaydından okunur (lib/features/home_widget_sync).
+// Kısayollar uygulamasında ve Spotlight'ta da görünür.
+
+private struct SiriSnapshot: Decodable {
+  struct Prayer: Decodable { let name: String; let at: String }
+  struct Duty: Decodable { let from: String; let to: String; let names: [String] }
+  struct Trip: Decodable { let mode: String; let route: String; let at: String }
+
+  let prayers: [Prayer]
+  let duties: [Duty]
+  let departures: [Trip]?
+
+  static func load() -> SiriSnapshot? {
+    guard let json = UserDefaults(suiteName: "group.com.erdek.sehirrehberi.erdekrehberi")?.string(forKey: "widget_data"),
+          let data = json.data(using: .utf8)
+    else { return nil }
+    return try? JSONDecoder().decode(SiriSnapshot.self, from: data)
+  }
+
+  static func date(_ iso: String) -> Date? {
+    let f = ISO8601DateFormatter()
+    f.formatOptions = [.withInternetDateTime]
+    return f.date(from: iso)
+  }
+
+  static func time(_ date: Date) -> String {
+    let f = DateFormatter()
+    f.locale = Locale(identifier: "tr_TR")
+    f.timeZone = TimeZone(identifier: "Europe/Istanbul")
+    f.dateFormat = "HH:mm"
+    return f.string(from: date)
+  }
+
+  static let noData = "Henüz bilgi yok. Erdek Rehberi uygulamasını bir kez açın, sonra tekrar sorun."
+}
+
+struct PharmacyOnDutyIntent: AppIntent {
+  static var title: LocalizedStringResource = "Nöbetçi eczane"
+  static var description = IntentDescription("Erdek'te bugünün nöbetçi eczanesini söyler.")
+  static var openAppWhenRun: Bool = false
+
+  func perform() async throws -> some IntentResult & ProvidesDialog {
+    guard let snap = SiriSnapshot.load() else { return .result(dialog: IntentDialog(stringLiteral: SiriSnapshot.noData)) }
+    let now = Date()
+    let duty = snap.duties.first { d in
+      guard let from = SiriSnapshot.date(d.from), let to = SiriSnapshot.date(d.to) else { return false }
+      return from <= now && now < to
+    }
+    guard let names = duty?.names, !names.isEmpty else {
+      return .result(dialog: "Bugünün nöbetçi eczanesi bilgisi yok. Uygulamadan kontrol edin.")
+    }
+    let text = names.count == 1
+      ? "Bugün nöbetçi eczane: \(names[0])."
+      : "Bugün nöbetçi eczaneler: \(names.joined(separator: ", "))."
+    return .result(dialog: IntentDialog(stringLiteral: text))
+  }
+}
+
+struct NextFerryIntent: AppIntent {
+  static var title: LocalizedStringResource = "Sıradaki feribot"
+  static var description = IntentDescription("Erdek'ten kalkan sıradaki feribotu söyler (yoksa otobüs).")
+  static var openAppWhenRun: Bool = false
+
+  func perform() async throws -> some IntentResult & ProvidesDialog {
+    guard let snap = SiriSnapshot.load() else { return .result(dialog: IntentDialog(stringLiteral: SiriSnapshot.noData)) }
+    let now = Date()
+    let upcoming = (snap.departures ?? [])
+      .compactMap { t in SiriSnapshot.date(t.at).map { (t, $0) } }
+      .filter { $0.1 > now }
+      .sorted { $0.1 < $1.1 }
+    if case let (trip, at)? = upcoming.first(where: { $0.0.mode == "ferry" }) {
+      return .result(dialog: IntentDialog(stringLiteral: "Sıradaki feribot saat \(SiriSnapshot.time(at)), \(trip.route)."))
+    }
+    if case let (trip, at)? = upcoming.first {
+      return .result(dialog: IntentDialog(stringLiteral: "Yakında feribot yok. Sıradaki otobüs saat \(SiriSnapshot.time(at)), \(trip.route)."))
+    }
+    return .result(dialog: "Yakın zamanda sefer görünmüyor. Uygulamadan sefer saatlerine bakın.")
+  }
+}
+
+struct NextPrayerIntent: AppIntent {
+  static var title: LocalizedStringResource = "Sıradaki namaz vakti"
+  static var description = IntentDescription("Erdek için sıradaki namaz vaktini söyler.")
+  static var openAppWhenRun: Bool = false
+
+  func perform() async throws -> some IntentResult & ProvidesDialog {
+    guard let snap = SiriSnapshot.load() else { return .result(dialog: IntentDialog(stringLiteral: SiriSnapshot.noData)) }
+    let now = Date()
+    let next = snap.prayers
+      .compactMap { p in SiriSnapshot.date(p.at).map { (p.name, $0) } }
+      .filter { $0.1 > now }
+      .min { $0.1 < $1.1 }
+    guard case let (name, at)? = next else { return .result(dialog: IntentDialog(stringLiteral: SiriSnapshot.noData)) }
+    return .result(dialog: IntentDialog(stringLiteral: "Sıradaki vakit \(name), saat \(SiriSnapshot.time(at))."))
+  }
+}
+
+struct ErdekShortcuts: AppShortcutsProvider {
+  static var appShortcuts: [AppShortcut] {
+    AppShortcut(
+      intent: PharmacyOnDutyIntent(),
+      phrases: [
+        "\(.applicationName) nöbetçi eczane",
+        "\(.applicationName) nöbetçi eczane hangisi",
+        "\(.applicationName) ile nöbetçi eczaneyi söyle",
+      ]
+    )
+    AppShortcut(
+      intent: NextFerryIntent(),
+      phrases: [
+        "\(.applicationName) sıradaki feribot",
+        "\(.applicationName) feribot ne zaman",
+      ]
+    )
+    AppShortcut(
+      intent: NextPrayerIntent(),
+      phrases: [
+        "\(.applicationName) sıradaki vakit",
+        "\(.applicationName) namaz vakti",
+      ]
+    )
+  }
+}
+

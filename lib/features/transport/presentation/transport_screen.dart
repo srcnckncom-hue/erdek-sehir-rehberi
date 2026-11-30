@@ -80,13 +80,17 @@ class TransportScreen extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        PillChoiceRow(
-          semanticsLabel: l10n.selectRoute,
-          items: [
-            for (final r in routes)
-              PillChoice(label: r.title, selected: r.id == route?.id, onTap: () => notifier.selectRoute(r.id)),
-          ],
-        ),
+        // Şehir içi hatlar çok: kaydırmalı satır yerine alt alta iki sütun (büyük, okunaklı).
+        if (selection.mode == TransportMode.city)
+          _RouteGrid(routes: routes, selectedId: route?.id, onSelect: notifier.selectRoute)
+        else
+          PillChoiceRow(
+            semanticsLabel: l10n.selectRoute,
+            items: [
+              for (final r in routes)
+                PillChoice(label: r.title, selected: r.id == route?.id, onTap: () => notifier.selectRoute(r.id)),
+            ],
+          ),
         const SizedBox(height: AppSpacing.lg),
       ]);
 
@@ -133,6 +137,10 @@ class TransportScreen extends ConsumerWidget {
             now: now,
             next: next,
           ),
+          if (route.stops.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.section),
+            _StopList(route: route),
+          ],
         ]);
       }
 
@@ -264,6 +272,108 @@ class _NextDepartureCard extends StatelessWidget {
           ),
       ],
       footnote: route.operatorName,
+    );
+  }
+}
+
+// ─── Şehir içi hat seçimi ────────────────────────────────────────────────
+
+class _RouteGrid extends StatelessWidget {
+  const _RouteGrid({required this.routes, required this.selectedId, required this.onSelect});
+
+  final List<TransportRoute> routes;
+  final String? selectedId;
+  final void Function(String id) onSelect;
+
+  /// "A → B" başlığını iki satıra böler: ("A ›", "B"). Ok yoksa başlık tek satır.
+  static (String, String?) lines(String title) {
+    final i = title.indexOf('→');
+    if (i < 0) return (title, null);
+    return ('${title.substring(0, i).trim()} ›', title.substring(i + 1).trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return QuickActionGrid(
+      columns: 2,
+      children: [
+        for (final r in routes)
+          Builder(builder: (context) {
+            final selected = r.id == selectedId;
+            final (first, second) = lines(r.title);
+            final fg = selected ? p.onPrimary : p.textBody;
+            return Semantics(
+              button: true,
+              selected: selected,
+              label: r.title,
+              excludeSemantics: true,
+              child: Material(
+                key: Key('route_${r.id}'),
+                color: selected ? p.primary : p.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: AppRadius.chipAll,
+                  side: BorderSide(color: selected ? p.primary : p.divider),
+                ),
+                child: InkWell(
+                  borderRadius: AppRadius.chipAll,
+                  onTap: () => onSelect(r.id),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(first, style: AppTypography.tileLabel.copyWith(color: fg, fontWeight: FontWeight.w600)),
+                        if (second != null) ...[
+                          const SizedBox(height: 2),
+                          Text(second, style: AppTypography.tileLabel.copyWith(color: fg, fontWeight: FontWeight.w500)),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
+      ],
+    );
+  }
+}
+
+// ─── Duraklar ─────────────────────────────────────────────────────────────
+
+class _StopList extends StatelessWidget {
+  const _StopList({required this.route});
+
+  final TransportRoute route;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final p = context.palette;
+    final stops = route.stops;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(title: l10n.routeStops(stops.length)),
+        const SizedBox(height: AppSpacing.md),
+        GroupedCard(
+          children: [
+            for (var i = 0; i < stops.length; i++)
+              ListTile(
+                key: Key('route_stop_$i'),
+                dense: true,
+                leading: CircleAvatar(
+                  radius: 13,
+                  backgroundColor: p.mint.foreground,
+                  child: Text('${i + 1}', style: AppTypography.tabLabel.copyWith(color: Colors.white)),
+                ),
+                title: Text(stops[i], style: AppTypography.label.copyWith(color: p.textHeading)),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

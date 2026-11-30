@@ -32,6 +32,9 @@ class ContentJsonFetcher implements JsonFetcher {
     'appearance.json': 'appearance',
     'events.json': 'events',
     'outages.json': 'outages',
+    'markets.json': 'markets',
+    'trips.json': 'trips',
+    'services.json': 'services',
   };
 
   final Dio dio;

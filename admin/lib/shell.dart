@@ -7,11 +7,14 @@ import 'content/businesses_editor.dart';
 import 'content/contacts_editor.dart';
 import 'content/events_editor.dart';
 import 'content/history_editor.dart';
+import 'content/markets_editor.dart';
 import 'content/outages_editor.dart';
 import 'content/pharmacy_editor.dart';
 import 'content/places_editor.dart';
 import 'content/social_editor.dart';
+import 'content/services_editor.dart';
 import 'content/stories_editor.dart';
+import 'content/trips_editor.dart';
 import 'content/transport_editor.dart';
 import 'screens/ads_screen.dart';
 import 'screens/login_screen.dart';
@@ -48,12 +51,15 @@ final _groups = <_Group>[
   _Group('Şehir Rehberi', [
     _Section(Icons.local_pharmacy_outlined, 'Nöbetçi Eczane', (api) => PharmacyEditor(api: api)),
     _Section(Icons.bolt_outlined, 'Kesintiler', (api) => OutagesEditor(api: api)),
+    _Section(Icons.storefront_outlined, 'Semt Pazarları', (api) => MarketsEditor(api: api)),
+    _Section(Icons.layers_outlined, 'Harita Katmanları', (api) => ServicesEditor(api: api)),
     _Section(Icons.phone_outlined, 'Telefonlar', (api) => ContactsEditor(api: api)),
     _Section(Icons.directions_boat_outlined, 'Ulaşım', (api) => TransportEditor(api: api)),
   ]),
   _Group('Keşfet', [
     _Section(Icons.storefront_outlined, 'İşletmeler', (api) => BusinessesEditor(api: api)),
     _Section(Icons.map_outlined, 'Gezilecek Yerler', (api) => PlacesEditor(api: api)),
+    _Section(Icons.route_outlined, 'Gezi Rotaları', (api) => TripsEditor(api: api)),
     _Section(Icons.history_edu_outlined, 'Erdek Tarihi', (api) => HistoryEditor(api: api)),
   ]),
 ];

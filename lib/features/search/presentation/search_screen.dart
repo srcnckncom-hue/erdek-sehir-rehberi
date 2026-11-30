@@ -14,6 +14,8 @@ import '../../../core/widgets/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../announcements/data/announcements_repository.dart';
 import '../../announcements/presentation/announcements_view.dart';
+import '../../beaches/beaches_screen.dart';
+import '../../trips/trips_screen.dart';
 import '../../businesses/data/businesses_repository.dart';
 import '../../businesses/presentation/business_detail_screen.dart';
 import '../../businesses/presentation/businesses_screen.dart';
@@ -22,7 +24,10 @@ import '../../emergency/emergency.dart';
 import '../../emergency/emergency_screen.dart';
 import '../../events/events.dart';
 import '../../events/events_screen.dart';
+import '../../markets/markets_screen.dart';
 import '../../outages/outages_screen.dart';
+import '../../erdekspor/erdekspor_screen.dart';
+import '../../explore/presentation/ataturk_screen.dart';
 import '../../explore/presentation/history_screen.dart';
 import '../../explore/presentation/places_screen.dart';
 import '../../favorites/favorites_screen.dart';
@@ -106,10 +111,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         SearchPage.nearby: l10n.nearbyTitle,
         SearchPage.favorites: l10n.favoritesTitle,
         SearchPage.outages: l10n.outagesTitle,
+        SearchPage.markets: l10n.marketsTitle,
         SearchPage.events: l10n.eventsTitle,
         SearchPage.ramadan: l10n.ramadanTitle,
         SearchPage.businesses: l10n.businessesTitle,
+        SearchPage.trips: l10n.tripsTitle,
+        SearchPage.beaches: l10n.beachesTitle,
         SearchPage.places: l10n.placesTitle,
+        SearchPage.ataturk: l10n.ataturkTitle,
+        SearchPage.erdekspor: l10n.erdeksporTitle,
         SearchPage.history: l10n.historyTitle,
         SearchPage.settings: l10n.settingsTitle,
       };
@@ -127,10 +137,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         SearchPage.nearby => AppIcons.nearby,
         SearchPage.favorites => AppIcons.favoriteOn,
         SearchPage.outages => AppIcons.outage,
+        SearchPage.markets => AppIcons.market,
         SearchPage.events => AppIcons.event,
         SearchPage.ramadan => AppIcons.ramadan,
         SearchPage.businesses => AppIcons.businesses,
+        SearchPage.trips => AppIcons.trips,
+        SearchPage.beaches => AppIcons.placeBeach,
         SearchPage.places => AppIcons.places,
+        SearchPage.ataturk => AppIcons.ataturk,
+        SearchPage.erdekspor => AppIcons.erdekspor,
         SearchPage.history => AppIcons.history,
         SearchPage.settings => AppIcons.settings,
       };
@@ -161,14 +176,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         _push(openFavorites);
       case SearchPage.outages:
         _push(openOutages);
+      case SearchPage.markets:
+        _push(openMarkets);
       case SearchPage.events:
         _push(openEvents);
       case SearchPage.ramadan:
         _push(openRamadan);
       case SearchPage.businesses:
         _push(openBusinesses);
+      case SearchPage.trips:
+        _push(openTrips);
+      case SearchPage.beaches:
+        _push(openBeaches);
       case SearchPage.places:
         _push(openPlaces);
+      case SearchPage.ataturk:
+        _push(openAtaturk);
+      case SearchPage.erdekspor:
+        _push(openErdekspor);
       case SearchPage.history:
         _push(openHistory);
       case SearchPage.settings:
