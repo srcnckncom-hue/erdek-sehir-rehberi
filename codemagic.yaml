@@ -61,3 +61,23 @@ workflows:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
       - ~/Library/Logs/gym/*.log
+
+  # Sertifika + profilleri YENİDEN oluşturur (MATCH_PASSWORD kaybolursa / profiller yenilenecekse).
+  # Önce erdek-certificates reposunu boşaltın ve Apple'da eski "Apple Distribution" (match) sertifikasını iptal edin.
+  # Yeni MATCH_PASSWORD erdek_ios grubunda olmalı. Bir kez çalıştırılır.
+  ios-signing-setup:
+    name: iOS imzalama kurulumu (bir kez)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      groups:
+        - erdek_ios
+      xcode: latest
+    scripts:
+      - name: Ruby paketleri (fastlane)
+        script: |
+          gem install bundler --no-document
+          bundle install
+      - name: fastlane match (sertifika + profiller)
+        script: bundle exec fastlane ios certificates
+
