@@ -6,6 +6,8 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.drawable.BitmapDrawable
 import android.view.View
@@ -91,7 +93,7 @@ class ErdekMapView(context: Context, viewId: Int, params: Map<*, *>?, messenger:
             }
         }
         setPins(params?.get("pins") as? List<*> ?: emptyList<Any>())
-        setTileUrl(params?.get("tileUrl") as? String)
+        setTileUrl(params?.get("tileUrl") as? String, (params?.get("tileAlpha") as? Number)?.toFloat())
         if (params?.get("fit") == true) map.addOnFirstLayoutListener { _, _, _, _, _ -> fitAll() }
 
         channel.setMethodCallHandler { call, result ->
@@ -99,7 +101,12 @@ class ErdekMapView(context: Context, viewId: Int, params: Map<*, *>?, messenger:
                 setPins(call.arguments as? List<*> ?: emptyList<Any>())
                 result.success(null)
             } else if (call.method == "setTileUrl") {
-                setTileUrl(call.arguments as? String)
+                val args = call.arguments
+                if (args is Map<*, *>) {
+                    setTileUrl(args["url"] as? String, (args["alpha"] as? Number)?.toFloat())
+                } else {
+                    setTileUrl(args as? String, null)
+                }
                 result.success(null)
             } else {
                 result.notImplemented()
@@ -109,23 +116,36 @@ class ErdekMapView(context: Context, viewId: Int, params: Map<*, *>?, messenger:
 
     override fun getView(): View = map
 
-    /** Hava katmanı ({z}/{x}/{y} şablonlu adres); null/boş ise kaldırır. */
-    private fun setTileUrl(template: String?) {
+    /** Hava katmanı ({z}/{x}/{y} veya WMS {bbox} şablonlu adres); null/boş ise kaldırır. */
+    private fun setTileUrl(template: String?, alpha: Float?) {
         weatherTiles?.let {
             map.overlays.remove(it)
             it.onDetach(map)
         }
         weatherTiles = null
         if (!template.isNullOrEmpty()) {
-            val source = object : OnlineTileSourceBase("erdek-weather", 1, 12, 256, ".png", arrayOf("")) {
-                override fun getTileURLString(index: Long): String = template
-                    .replace("{z}", MapTileIndex.getZoom(index).toString())
-                    .replace("{x}", MapTileIndex.getX(index).toString())
-                    .replace("{y}", MapTileIndex.getY(index).toString())
+            val source = object : OnlineTileSourceBase("erdek-weather-${template.hashCode()}", 1, 12, 256, ".png", arrayOf("")) {
+                override fun getTileURLString(index: Long): String {
+                    val z = MapTileIndex.getZoom(index)
+                    val x = MapTileIndex.getX(index)
+                    val y = MapTileIndex.getY(index)
+                    val world = 20037508.342789244
+                    val size = 2 * world / Math.pow(2.0, z.toDouble())
+                    val minX = -world + x * size
+                    val maxY = world - y * size
+                    val bbox = String.format(java.util.Locale.US, "%.2f,%.2f,%.2f,%.2f", minX, maxY - size, minX + size, maxY)
+                    return template
+                        .replace("{bbox}", bbox)
+                        .replace("{z}", z.toString())
+                        .replace("{x}", x.toString())
+                        .replace("{y}", y.toString())
+                }
             }
+            val a = alpha ?: 0.8f
             val overlay = TilesOverlay(MapTileProviderBasic(map.context, source), map.context).apply {
                 loadingBackgroundColor = Color.TRANSPARENT
                 loadingLineColor = Color.TRANSPARENT
+                setColorFilter(ColorMatrixColorFilter(ColorMatrix().apply { setScale(1f, 1f, 1f, a) }))
             }
             map.overlays.add(0, overlay)
             weatherTiles = overlay

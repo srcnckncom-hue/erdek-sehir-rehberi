@@ -601,8 +601,8 @@
     }
   },
   "rainMapTitle": "Cloud and rain map",
-  "rainMapSubtitle": "Satellite and forecast layers",
-  "rainMapLayer": "{layer, select, satellite{Satellite (live)} precipitation{Rain} clouds{Clouds} other{}}",
+  "rainMapSubtitle": "Around Erdek · live satellite and rain",
+  "rainMapLayer": "{layer, select, satellite{Satellite (live)} rain{Rain (live)} forecast{Rain forecast} other{}}",
   "@rainMapLayer": {
     "placeholders": {
       "layer": {
@@ -662,5 +662,10 @@
     }
   },
   "solunarMoonBoost": "Near new / full moon: a more productive day",
-  "solunarNote": "A traditional method based on the moon's position: major periods while the moon is overhead/underfoot (±1 h), minor periods at moonrise/moonset (±30 min). Wind, waves and water temperature matter at least as much."
+  "solunarNote": "A traditional method based on the moon's position: major periods while the moon is overhead/underfoot (±1 h), minor periods at moonrise/moonset (±30 min). Wind, waves and water temperature matter at least as much.",
+  "rainMapRefreshed": "Last refreshed: {time}",
+  "rainMapLiveNote": "Satellite: Meteosat infrared image, white/grey areas are clouds. Rain (live): current rain rate estimated from satellite and microwave measurements; not radar. New images arrive every ~10–15 minutes and refresh automatically while this screen is open. Pinch to zoom.",
+  "rainMapLiveAttribution": "Satellite and rain: © EUMETSAT (EUMETView), rain product: EUMETSAT H SAF",
+  "windNameShort": "{sector, select, n{N} ne{NE} e{E} se{SE} s{S} sw{SW} w{W} nw{NW} other{}}",
+  "windLabelNamed": "{name} {value} km/h"
 }

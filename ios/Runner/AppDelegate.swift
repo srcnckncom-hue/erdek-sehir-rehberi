@@ -263,8 +263,8 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
       ),
       animated: false
     )
-    // Hava katmanı (ör. OpenWeather yağış kareleri): {z}/{x}/{y} şablonlu adres.
-    setTileUrl(params?["tileUrl"] as? String)
+    // Hava katmanı: {z}/{x}/{y} veya {bbox} (WMS, EPSG:3857) şablonlu adres.
+    setTileUrl(params?["tileUrl"] as? String, alpha: params?["tileAlpha"] as? Double)
     let status = CLLocationManager().authorizationStatus
     map.showsUserLocation = status == .authorizedWhenInUse || status == .authorizedAlways
     setPins(params?["pins"] as? [[String: Any]] ?? [])
@@ -280,7 +280,11 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
         self.setPins(call.arguments as? [[String: Any]] ?? [])
         result(nil)
       } else if call.method == "setTileUrl" {
-        self.setTileUrl(call.arguments as? String)
+        if let dict = call.arguments as? [String: Any] {
+          self.setTileUrl(dict["url"] as? String, alpha: dict["alpha"] as? Double)
+        } else {
+          self.setTileUrl(call.arguments as? String, alpha: nil)
+        }
         result(nil)
       } else {
         result(FlutterMethodNotImplemented)
@@ -290,16 +294,17 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
 
   func view() -> UIView { map }
 
-  private var tileOverlay: MKTileOverlay?
+  private var tileOverlay: ErdekTileOverlay?
 
   /// Hava katmanını değiştirir; nil/boş ise kaldırır.
-  private func setTileUrl(_ template: String?) {
+  private func setTileUrl(_ template: String?, alpha: Double?) {
     if let old = tileOverlay {
       map.removeOverlay(old)
       tileOverlay = nil
     }
     guard let template, !template.isEmpty else { return }
-    let overlay = MKTileOverlay(urlTemplate: template)
+    let overlay = ErdekTileOverlay(template: template)
+    overlay.alpha = CGFloat(alpha ?? 0.8)
     overlay.canReplaceMapContent = false
     overlay.maximumZ = 12
     map.addOverlay(overlay, level: .aboveLabels)
@@ -321,7 +326,7 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
   func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
     if let tiles = overlay as? MKTileOverlay {
       let renderer = MKTileOverlayRenderer(tileOverlay: tiles)
-      renderer.alpha = 0.8
+      renderer.alpha = (tiles as? ErdekTileOverlay)?.alpha ?? 0.8
       return renderer
     }
     guard let line = overlay as? MKPolyline else { return MKOverlayRenderer(overlay: overlay) }
@@ -596,3 +601,28 @@ struct ErdekShortcuts: AppShortcutsProvider {
   }
 }
 
+/// Kare adresini şablondan üretir: {z}/{x}/{y} (XYZ) ve {bbox} (WMS GetMap,
+/// EPSG:3857 metre: minx,miny,maxx,maxy). EUMETSAT EUMETView WMS için gerekli.
+final class ErdekTileOverlay: MKTileOverlay {
+  let template: String
+  var alpha: CGFloat = 0.8
+
+  init(template: String) {
+    self.template = template
+    super.init(urlTemplate: nil)
+  }
+
+  override func url(forTilePath path: MKTileOverlayPath) -> URL {
+    let world = 20037508.342789244
+    let size = 2 * world / pow(2.0, Double(path.z))
+    let minX = -world + Double(path.x) * size
+    let maxY = world - Double(path.y) * size
+    let bbox = String(format: "%.2f,%.2f,%.2f,%.2f", minX, maxY - size, minX + size, maxY)
+    let text = template
+      .replacingOccurrences(of: "{bbox}", with: bbox)
+      .replacingOccurrences(of: "{z}", with: String(path.z))
+      .replacingOccurrences(of: "{x}", with: String(path.x))
+      .replacingOccurrences(of: "{y}", with: String(path.y))
+    return URL(string: text) ?? URL(fileURLWithPath: "/dev/null")
+  }
+}

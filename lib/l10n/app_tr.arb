@@ -1425,8 +1425,8 @@
     }
   },
   "rainMapTitle": "Bulut ve yağış haritası",
-  "rainMapSubtitle": "Uydu ve tahmin katmanları",
-  "rainMapLayer": "{layer, select, satellite{Uydu (canlı)} precipitation{Yağış} clouds{Bulut} other{}}",
+  "rainMapSubtitle": "Erdek çevresi · canlı uydu ve yağış",
+  "rainMapLayer": "{layer, select, satellite{Uydu (canlı)} rain{Yağış (canlı)} forecast{Yağış tahmini} other{}}",
   "@rainMapLayer": {
     "placeholders": {
       "layer": {
@@ -1486,5 +1486,34 @@
     }
   },
   "solunarMoonBoost": "Yeni ay / dolunaya yakın: daha verimli gün",
-  "solunarNote": "Ay'ın konumuna dayanan geleneksel yöntem: büyük dönem Ay tepede/ayak altındayken (±1 saat), küçük dönem Ay doğarken/batarken (±30 dk). Rüzgâr, dalga ve su sıcaklığı da en az bunun kadar etkilidir."
+  "solunarNote": "Ay'ın konumuna dayanan geleneksel yöntem: büyük dönem Ay tepede/ayak altındayken (±1 saat), küçük dönem Ay doğarken/batarken (±30 dk). Rüzgâr, dalga ve su sıcaklığı da en az bunun kadar etkilidir.",
+  "rainMapRefreshed": "Son yenileme: {time}",
+  "@rainMapRefreshed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rainMapLiveNote": "Uydu: Meteosat kızılötesi görüntüsü, beyaz/gri alanlar bulut. Yağış (canlı): uydu ve mikrodalga ölçümlerinden hesaplanan anlık yağış şiddeti; radar değildir. Görüntüler ~10–15 dakikada bir gelir; ekran açıkken kendiliğinden yenilenir. İki parmakla yakınlaştırabilirsiniz.",
+  "rainMapLiveAttribution": "Uydu ve yağış: © EUMETSAT (EUMETView), yağış ürünü: EUMETSAT H SAF",
+  "windNameShort": "{sector, select, n{Yıldız} ne{Poyraz} e{Gündoğusu} se{Keşişleme} s{Kıble} sw{Lodos} w{Günbatısı} nw{Karayel} other{}}",
+  "@windNameShort": {
+    "placeholders": {
+      "sector": {
+        "type": "String"
+      }
+    }
+  },
+  "windLabelNamed": "{name} {value} km/s",
+  "@windLabelNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "int"
+      }
+    }
+  }
 }

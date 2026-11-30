@@ -560,7 +560,17 @@ class _Hero extends StatelessWidget {
         humidityLabel: data.relativeHumidity == null
             ? null
             : l10n.humidityLabel(data.relativeHumidity!.round()),
-        windLabel: data.windSpeedKmh == null ? null : l10n.windLabel(data.windSpeedKmh!),
+        // Rüzgâr: geleneksel adıyla (Poyraz, Lodos…) + hız.
+        windLabel: data.windSpeedKmh == null
+            ? null
+            : data.windFromDegrees == null
+                ? l10n.windLabel(data.windSpeedKmh!)
+                : l10n.windLabelNamed(
+                    l10n.windNameShort(
+                      const ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'][windSector8(data.windFromDegrees!)],
+                    ),
+                    data.windSpeedKmh!,
+                  ),
         rangeLabel: data.minTemperatureC == null || data.maxTemperatureC == null
             ? null
             : l10n.temperatureRange(data.minTemperatureC!.round(), data.maxTemperatureC!.round()),

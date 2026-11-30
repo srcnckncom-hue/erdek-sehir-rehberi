@@ -95,13 +95,13 @@ class _DetailedForecastScreenState extends ConsumerState<DetailedForecastScreen>
             : l10n.forecastDetailUpdated(_hm(value!.fetchedAt!)),
         onBack: () => Navigator.of(context).maybePop(),
         backLabel: l10n.back,
-        trailing: IconButton(
+        trailing: TextButton.icon(
           key: const Key('forecast_refresh'),
-          tooltip: l10n.forecastRefresh,
           onPressed: _refreshing ? null : () => unawaited(_refresh()),
           icon: _refreshing
-              ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              : AppIcon(AppIcons.refresh, size: 22, color: p.primary),
+              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : AppIcon(AppIcons.refresh, size: 20, color: p.primary),
+          label: Text(l10n.forecastRefresh, style: AppTypography.label.copyWith(color: p.primary)),
         ),
       ),
       SegmentedPills<WindUnit>(

@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:io' show HttpDate;
 
-import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,96 +17,100 @@ Future<void> openRainMap(BuildContext context) => Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const RainMapScreen()),
     );
 
-/// Gösterilecek katman.
-///  * satellite: canlı Meteosat kızılötesi (MET Norway geosatellite, CC BY 4.0)
-///  * precipitation / clouds: OpenWeather model katmanları (~3 saatte bir)
-enum RainLayer { satellite, precipitation, clouds }
+/// Gösterilecek katman (hepsi Erdek merkezli yerel haritada):
+///  * satellite: canlı Meteosat (MTG) kızılötesi bulut görüntüsü — EUMETSAT EUMETView
+///  * rain: canlı uydu yağış tahmini (H SAF H40B, GEO + mikrodalga) — EUMETSAT EUMETView
+///  * forecast: OpenWeather yağış katmanı (model, ~3 saatte bir; anahtar gerekir)
+enum RainLayer { satellite, rain, forecast }
 
-/// MET Norway geosatellite bölgesi.
-enum SatelliteArea { mediterranean, europe }
+/// EUMETSAT EUMETView WMS (ücretsiz, anahtarsız). Zaman verilmezse en yeni görüntü.
+const eumetviewWms = 'https://view.eumetsat.int/geoserver/wms';
 
-/// OpenWeather "Weather maps 1.0" kare adresi ({z}/{x}/{y} yerel haritada doldurulur).
-String rainTileUrl(RainLayer layer, String apiKey) {
-  final name = switch (layer) {
-    RainLayer.clouds => 'clouds_new',
-    _ => 'precipitation_new',
+/// Katman adları (EUMETView GetCapabilities).
+const eumetsatIrLayer = 'mtg_fd:ir105_hrfi';
+const eumetsatRainLayer = 'mtg_fd:h40b';
+
+/// WMS kare şablonu; {bbox} yerel haritada (EPSG:3857) doldurulur.
+String eumetsatTileUrl(String layer) => '$eumetviewWms?service=WMS&version=1.1.1&request=GetMap'
+    '&layers=$layer&styles=&srs=EPSG:3857&bbox={bbox}&width=256&height=256'
+    '&format=image/png&transparent=true';
+
+/// Katmanın kare adresi. [stamp] önbelleği aşmak için (yenile).
+String rainTileUrl(RainLayer layer, String apiKey, {int stamp = 0}) {
+  final base = switch (layer) {
+    RainLayer.satellite => eumetsatTileUrl(eumetsatIrLayer),
+    RainLayer.rain => eumetsatTileUrl(eumetsatRainLayer),
+    RainLayer.forecast => 'https://tile.openweathermap.org/map/precipitation_new/{z}/{x}/{y}.png?appid=$apiKey',
   };
-  return 'https://tile.openweathermap.org/map/$name/{z}/{x}/{y}.png?appid=$apiKey';
+  return stamp == 0 ? base : '$base&_=$stamp';
 }
 
-/// MET Norway geosatellite 1.4 — son kızılötesi görüntü (zaman verilmezse en yenisi).
-String satelliteUrl(SatelliteArea area) =>
-    'https://api.met.no/weatherapi/geosatellite/1.4/?area=${area.name}&type=infrared';
+/// Katman saydamlığı: uydu görüntüsü haritayı tamamen örtmesin.
+double rainTileAlpha(RainLayer layer) => switch (layer) {
+      RainLayer.satellite => 0.6,
+      RainLayer.rain => 0.85,
+      RainLayer.forecast => 0.8,
+    };
 
-/// Bulut ve yağış: canlı uydu görüntüsü + tahmin haritaları.
+/// Bulut ve yağış: Erdek merkezli harita üzerinde canlı uydu, canlı yağış ve tahmin.
 class RainMapScreen extends ConsumerStatefulWidget {
-  const RainMapScreen({super.key, this.apiKey = Env.openWeatherApiKey, this.nativeMap, this.loadSatellite = true});
+  const RainMapScreen({super.key, this.apiKey = Env.openWeatherApiKey, this.nativeMap});
 
   final String apiKey;
 
   /// Testlerde false verilebilir (yerel harita yok).
   final bool? nativeMap;
 
-  /// Testlerde ağ isteğini kapatmak için.
-  final bool loadSatellite;
+  /// Ekran açıkken bu aralıkla kareler yeniden çekilir.
+  static const autoRefresh = Duration(minutes: 10);
+
+  /// Haritanın ilk açılış genişliği (derece): Erdek ve Kapıdağ çevresi.
+  static const spanDeg = 1.4;
 
   @override
   ConsumerState<RainMapScreen> createState() => _RainMapScreenState();
 }
 
-class _SatelliteImage {
-  const _SatelliteImage(this.bytes, this.takenAt);
-
-  final Uint8List bytes;
-  final DateTime? takenAt;
-}
-
 class _RainMapScreenState extends ConsumerState<RainMapScreen> {
   RainLayer _layer = RainLayer.satellite;
-  SatelliteArea _area = SatelliteArea.mediterranean;
   MethodChannel? _channel;
+  Timer? _timer;
+  late DateTime _refreshedAt;
 
-  Future<_SatelliteImage>? _satellite;
-
-  bool get _mapAvailable => (widget.nativeMap ?? hasNativeMap) && widget.apiKey.isNotEmpty;
+  bool get _hasMap => widget.nativeMap ?? hasNativeMap;
+  bool get _layerAvailable => _layer != RainLayer.forecast || widget.apiKey.isNotEmpty;
 
   @override
   void initState() {
     super.initState();
-    if (widget.loadSatellite) _satellite = _loadSatellite();
+    _refreshedAt = ref.read(clockProvider)();
+    _timer = Timer.periodic(RainMapScreen.autoRefresh, (_) => _refresh());
   }
 
-  /// MET kullanım koşulu: iletişim bilgili User-Agent zorunlu.
-  Future<_SatelliteImage> _loadSatellite() async {
-    final response = await ref.read(dioProvider).get<List<int>>(
-          satelliteUrl(_area),
-          options: Options(
-            responseType: ResponseType.bytes,
-            headers: {'User-Agent': Env.weatherUserAgent},
-          ),
-        );
-    DateTime? taken;
-    final modified = response.headers.value('last-modified');
-    if (modified != null) {
-      try {
-        taken = HttpDate.parse(modified);
-      } catch (_) {
-        taken = null;
-      }
-    }
-    return _SatelliteImage(Uint8List.fromList(response.data ?? const []), taken);
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
-  void _reloadSatellite() {
-    if (!widget.loadSatellite) return;
-    setState(() => _satellite = _loadSatellite());
+  Map<String, Object?> _tileArgs() => {
+        'url': _layerAvailable
+            ? rainTileUrl(_layer, widget.apiKey, stamp: _refreshedAt.millisecondsSinceEpoch ~/ 1000)
+            : '',
+        'alpha': rainTileAlpha(_layer),
+      };
+
+  void _apply() => unawaited(_channel?.invokeMethod<void>('setTileUrl', _tileArgs()));
+
+  void _refresh() {
+    if (!mounted) return;
+    setState(() => _refreshedAt = ref.read(clockProvider)());
+    _apply();
   }
 
   void _select(RainLayer layer) {
     setState(() => _layer = layer);
-    if (layer != RainLayer.satellite) {
-      unawaited(_channel?.invokeMethod<void>('setTileUrl', rainTileUrl(layer, widget.apiKey)));
-    }
+    _apply();
   }
 
   static String _hm(DateTime t) {
@@ -120,56 +122,39 @@ class _RainMapScreenState extends ConsumerState<RainMapScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final p = context.palette;
-    final satellite = _layer == RainLayer.satellite;
+    final live = _layer != RainLayer.forecast;
 
     final Widget body;
-    if (satellite) {
-      body = _satellite == null
-          ? ColoredBox(color: p.surface)
-          : FutureBuilder<_SatelliteImage>(
-              future: _satellite,
-              builder: (context, snap) {
-                if (snap.hasError) {
-                  return ColoredBox(
-                    color: p.surface,
-                    child: MessageView(
-                      icon: StateIcons.error,
-                      iconColor: p.accentRed,
-                      title: l10n.satelliteError,
-                      actionLabel: l10n.retry,
-                      onAction: _reloadSatellite,
-                    ),
-                  );
-                }
-                final image = snap.data;
-                if (image == null) {
-                  return ColoredBox(color: p.surface, child: const Center(child: CircularProgressIndicator()));
-                }
-                return ColoredBox(
-                  color: const Color(0xFF000000),
-                  child: InteractiveViewer(
-                    maxScale: 8,
-                    child: Center(child: Image.memory(image.bytes, fit: BoxFit.contain, gaplessPlayback: true)),
-                  ),
-                );
-              },
-            );
+    if (!_hasMap) {
+      body = ColoredBox(
+        color: p.surface,
+        child: MessageView(icon: AppIcons.map, title: l10n.rainMapUnavailable),
+      );
     } else {
-      body = _mapAvailable
-          ? nativeMapView(
-              params: {
-                'centerLat': ErdekLocation.latitude,
-                'centerLng': ErdekLocation.longitude,
-                'spanDeg': 2.6,
-                'tileUrl': rainTileUrl(_layer, widget.apiKey),
-                'pins': const <Object?>[],
-              },
-              onCreated: (id) => _channel = MethodChannel('erdek/map_$id'),
-            )
-          : ColoredBox(
+      final args = _tileArgs();
+      body = Stack(
+        fit: StackFit.expand,
+        children: [
+          nativeMapView(
+            params: {
+              'centerLat': ErdekLocation.latitude,
+              'centerLng': ErdekLocation.longitude,
+              'spanDeg': RainMapScreen.spanDeg,
+              'tileUrl': args['url'],
+              'tileAlpha': args['alpha'],
+              'pins': [
+                {'id': 'erdek', 'lat': ErdekLocation.latitude, 'lng': ErdekLocation.longitude, 'title': 'Erdek'},
+              ],
+            },
+            onCreated: (id) => _channel = MethodChannel('erdek/map_$id'),
+          ),
+          if (!_layerAvailable)
+            ColoredBox(
               color: p.surface,
               child: MessageView(icon: AppIcons.map, title: l10n.rainMapUnavailable),
-            );
+            ),
+        ],
+      );
     }
 
     return Scaffold(
@@ -183,14 +168,12 @@ class _RainMapScreenState extends ConsumerState<RainMapScreen> {
               subtitle: l10n.rainMapSubtitle,
               onBack: () => Navigator.of(context).maybePop(),
               backLabel: l10n.back,
-              trailing: satellite
-                  ? IconButton(
-                      key: const Key('satellite_refresh'),
-                      tooltip: l10n.forecastRefresh,
-                      onPressed: _reloadSatellite,
-                      icon: AppIcon(AppIcons.refresh, size: 22, color: p.primary),
-                    )
-                  : null,
+              trailing: TextButton.icon(
+                key: const Key('rain_map_refresh'),
+                onPressed: _refresh,
+                icon: AppIcon(AppIcons.refresh, size: 20, color: p.primary),
+                label: Text(l10n.forecastRefresh, style: AppTypography.label.copyWith(color: p.primary)),
+              ),
             ),
           ),
           SegmentedPills<RainLayer>(
@@ -201,20 +184,6 @@ class _RainMapScreenState extends ConsumerState<RainMapScreen> {
             selected: _layer,
             onSelected: _select,
           ),
-          if (satellite) ...[
-            const SizedBox(height: AppSpacing.sm),
-            SegmentedPills<SatelliteArea>(
-              key: const Key('satellite_area'),
-              options: [
-                for (final area in SatelliteArea.values) SegmentOption(value: area, label: l10n.satelliteArea(area.name)),
-              ],
-              selected: _area,
-              onSelected: (area) {
-                setState(() => _area = area);
-                _reloadSatellite();
-              },
-            ),
-          ],
           const SizedBox(height: AppSpacing.md),
           Expanded(
             child: Padding(
@@ -228,30 +197,23 @@ class _RainMapScreenState extends ConsumerState<RainMapScreen> {
               padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.md, AppSpacing.page, AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: satellite
-                    ? [
-                        FutureBuilder<_SatelliteImage>(
-                          future: _satellite,
-                          builder: (context, snap) {
-                            final taken = snap.data?.takenAt;
-                            if (taken == null) return const SizedBox.shrink();
-                            return Text(
-                              l10n.satelliteTakenAt(_hm(taken)),
-                              key: const Key('satellite_time'),
-                              style: AppTypography.label.copyWith(color: p.textHeading),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        Text(l10n.satelliteNote, style: AppTypography.tabLabel.copyWith(color: p.textSecondary)),
-                        const SizedBox(height: AppSpacing.xxs),
-                        Text(l10n.satelliteAttribution, style: AppTypography.tabLabel.copyWith(color: p.textSecondary)),
-                      ]
-                    : [
-                        Text(l10n.rainMapNote, style: AppTypography.tabLabel.copyWith(color: p.textSecondary)),
-                        const SizedBox(height: AppSpacing.xxs),
-                        Text(l10n.rainMapAttribution, style: AppTypography.tabLabel.copyWith(color: p.textSecondary)),
-                      ],
+                children: [
+                  Text(
+                    l10n.rainMapRefreshed(_hm(_refreshedAt)),
+                    key: const Key('rain_map_time'),
+                    style: AppTypography.label.copyWith(color: p.textHeading),
+                  ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    live ? l10n.rainMapLiveNote : l10n.rainMapNote,
+                    style: AppTypography.tabLabel.copyWith(color: p.textSecondary),
+                  ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    live ? l10n.rainMapLiveAttribution : l10n.rainMapAttribution,
+                    style: AppTypography.tabLabel.copyWith(color: p.textSecondary),
+                  ),
+                ],
               ),
             ),
           ),

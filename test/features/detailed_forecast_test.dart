@@ -130,21 +130,24 @@ void main() {
     expect(find.text('18'), findsWidgets); // 5 m/s = 18 km/s
   });
 
-  testWidgets('bulut/yağış haritası: uydu sekmesi, harita yoksa bilgi', (tester) async {
-    await tester.pumpWidget(
-      testApp(const RainMapScreen(apiKey: 'x', nativeMap: false, loadSatellite: false)),
-    );
+  testWidgets('bulut/yağış haritası: katmanlar, yenile, harita yoksa bilgi', (tester) async {
+    await tester.pumpWidget(testApp(const RainMapScreen(apiKey: '', nativeMap: false)));
     await tester.pumpAndSettle();
     expect(find.text('Bulut ve yağış haritası'), findsOneWidget);
-    expect(find.byKey(const Key('satellite_area')), findsOneWidget);
-    expect(find.byKey(const Key('satellite_refresh')), findsOneWidget);
-
-    await tester.tap(find.text('Yağış'));
-    await tester.pumpAndSettle();
+    expect(find.text('Yenile'), findsOneWidget);
+    expect(find.text('Yağış (canlı)'), findsOneWidget);
     expect(find.text('Harita bu cihazda gösterilemiyor.'), findsOneWidget);
-    expect(find.byKey(const Key('satellite_area')), findsNothing);
-    expect(rainTileUrl(RainLayer.clouds, 'k'), contains('clouds_new'));
-    expect(satelliteUrl(SatelliteArea.europe), contains('area=europe&type=infrared'));
+
+    await tester.tap(find.text('Yağış (canlı)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('rain_map_refresh')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('rain_map_time')), findsOneWidget);
+
+    expect(rainTileUrl(RainLayer.satellite, ''), contains('layers=mtg_fd:ir105_hrfi'));
+    expect(rainTileUrl(RainLayer.rain, ''), contains('layers=mtg_fd:h40b'));
+    expect(rainTileUrl(RainLayer.rain, ''), contains('bbox={bbox}'));
+    expect(rainTileUrl(RainLayer.forecast, 'k', stamp: 5), endsWith('appid=k&_=5'));
   });
 
   testWidgets('detaylı tahmin: yenile düğmesi', (tester) async {
@@ -152,6 +155,7 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('forecast_refresh')), findsOneWidget);
+    expect(find.text('Yenile'), findsOneWidget);
     await tester.tap(find.byKey(const Key('forecast_refresh')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('forecast_table')), findsOneWidget);
