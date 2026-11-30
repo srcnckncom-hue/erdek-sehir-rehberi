@@ -342,3 +342,25 @@
 - Notlardan "radar değildir" kaldırıldı. Yine de hiçbir yerde "radar" denmiyor; canlı yağış uydu tahminidir (dürüst kalmak için).
 - Canlı katmanlar: uzaklaştırma Marmara çevresiyle sınırlandı (maxSpanDeg 5; iOS cameraZoomRange, Android minZoomLevel). WMS'e `exceptions=application/vnd.ogc.se_blank` (hata dönen kare boş çizilsin).
 - AÇIK: Windy'deki "radar" kalitesi için gerçek radar verisi gerekir. Seçenekler: (1) MGM radar ürünü için izin/protokol (belediye üzerinden yazı), (2) ücretli sağlayıcı (radar/nowcast karo servisi), (3) EUMETNET OPERA açık radar kompoziti (CC BY 4.0, 5 dk) — Türkiye'nin kapsamda olup olmadığı ve karo üretimi için sunucu gerekip gerekmediği araştırılacak.
+
+## r45 — Panelde reklam kaydı: reklam engelleyici (30.11.2026)
+
+- Hata: panelde reklam düzenleyip kaydedince konsolda `…/rest/v1/ads?id=eq.… net::ERR_BLOCKED_BY_CLIENT`. Sebep Supabase değil, tarayıcıdaki reklam engelleyici: adresinde "/ads?" geçen isteği kesiyor.
+- Çözüm: panelin reklam işlemleri SQL fonksiyonlarına taşındı (supabase/migrations/0014_admin_promo_rpc.sql): admin_promo_slots, admin_promo_list, admin_promo_stats, admin_promo_save (ekle/güncelle + yerleşimler tek işlemde), admin_promo_delete. Hepsi security definer + is_admin() kontrolü; adresleri /rest/v1/rpc/admin_promo_… olduğu için engellenmez. Yerel Postgres'te denendi (ekle, güncelle, listele, sil, yetkisiz kullanıcı reddi).
+- admin/lib/api.dart bu fonksiyonları çağırıyor. Uygulama tarafı değişmedi (zaten get_active_ads / record_ad_event RPC).
+- Görsel yükleme yolu hâlâ /storage/v1/object/ad-images/…; engelleyici bunu da keserse panel sitesini engelleyicide istisnaya eklemek gerekir.
+
+## r46 — Gönderim öncesi kontrol (30.11.2026 akşam)
+
+- Panel içerikleri get_content ile kontrol edildi: ÖRNEK veri / +900000000000 yok (temizlik SQL'i çalışmış). Ulaşımda yalnız iki tahmini hat notu var (bilinçli).
+- Kalan engeller: Telefonlar'da kişisel test kaydı ("sercan çeken", cep numarası, Kamu Kurumları); İşletmeler (0 kayıt) ve Etkinlikler (belge yok) boş; ekran görüntüleri; App Privacy formu; inceleme notları güncellendi (OpenWeather, EUMETSAT, Siri kısayolları, solunar).
+- Gizlilik politikasının yeni hâli (EUMETSAT, OpenWeather olasılık) GitHub Pages'e GitHub dakikası sıfırlanınca çıkar; gönderim ondan sonra yapılmalı.
+
+## r47 — Canlı yağmur radarı (Rainbow) + hissedilen sıcaklık (30.11.2026)
+
+- Kullanıcı: "anlık yağmur bulutu takibi hala yok, kesin istiyorum" + "hissedilen ısı".
+- Araştırma: RainViewer ücretsiz API yalnız kişisel/eğitim, 2026'dan beri zoom ≤7, tahmin yok → kullanılamaz. OpenWeather radar tabanlı Global Precipitation Map yalnız Professional/Enterprise planlarda. Seçilen: **Rainbow Weather Tiles API** (developer.rainbow.ai): katman `precip-global` (radar + uydu, küresel), 10 dk'da bir, geçmiş 2 saat, tahmin 4 saat (600 sn adım), zoom 0–7, 256 px. Anahtar `token` sorgu parametresi. Ücretsiz plan ayda 10.000 çağrı (Tiles+Nowcast+Weather ortak); sonrası kullandıkça öde (~0,20 $/1000 karo).
+- Uygulama: "Yağmur (canlı)" varsayılan katman. Snapshot: GET /tiles/v1/snapshot?layer=precip-global. Kareler −60…+120 dk (−60,−40,−20,0,+20,+40,+60,+90,+120); kaydırıcı + ▶ oynat (1,2 sn/kare). Harita ilk açılış 2,4°, en fazla 6°. Karo maxZ 7 (native `maxZ`/`tileMaxZ`; MapKit/osmdroid daha yakında büyütür — TestFlight'ta doğrulanacak).
+- Anahtar `RAINBOW_API_KEY`: Codemagic erdek_ios grubuna (Secure). make_env.sh / env.example / Env.rainbowApiKey. Yoksa "Yağmur (canlı)" EUMETSAT uydu yağış tahminine düşer.
+- Maliyet riski: anahtar uygulamada (dart-define). Kötüye kullanım/aşım görülürse Supabase Edge Function vekili (anahtar sunucuda) yapılacak. Rainbow panelinden aylık kullanım takip edilmeli.
+- Hissedilen sıcaklık: cihazda, Steadman/BOM "apparent temperature" (T + 0,33e − 0,70v − 4). Hava kartında, anasayfa hero'da (nem yerine), detaylı tabloda "Hissedilen" satırı.

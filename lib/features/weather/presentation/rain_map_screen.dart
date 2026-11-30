@@ -18,11 +18,12 @@ Future<void> openRainMap(BuildContext context) => Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const RainMapScreen()),
     );
 
-/// Gösterilecek katman (hepsi Erdek merkezli yerel haritada):
+/// Gösterilecek katman (Erdek merkezli yerel harita):
+///  * radar: canlı yağmur haritası — Rainbow Weather (radar + uydu, 10 dk; son 1 saat
+///    ve 2 saatlik tahmin kaydırıcıyla). Anahtar yoksa EUMETSAT uydu yağış tahmini.
 ///  * satellite: canlı Meteosat (MTG) kızılötesi bulut görüntüsü — EUMETSAT EUMETView
-///  * rain: canlı uydu yağış tahmini (H SAF H40B, GEO + mikrodalga) — EUMETSAT EUMETView
-///  * forecast: OpenWeather 3 saatlik yağış/kar tahmini, olasılık (%) ve miktar (liste; anahtar gerekir)
-enum RainLayer { satellite, rain, forecast }
+///  * forecast: OpenWeather 3 saatlik yağış/kar tahmini, olasılık (%) ve miktar (liste)
+enum RainLayer { radar, satellite, forecast }
 
 /// EUMETSAT EUMETView WMS (ücretsiz, anahtarsız). Zaman verilmezse en yeni görüntü.
 const eumetviewWms = 'https://view.eumetsat.int/geoserver/wms';
@@ -36,54 +37,76 @@ String eumetsatTileUrl(String layer) => '$eumetviewWms?service=WMS&version=1.1.1
     '&layers=$layer&styles=&srs=EPSG:3857&bbox={bbox}&width=256&height=256'
     '&format=image/png&transparent=true&exceptions=application/vnd.ogc.se_blank';
 
-/// Katmanın kare adresi. [stamp] önbelleği aşmak için (yenile).
-String rainTileUrl(RainLayer layer, String apiKey, {int stamp = 0}) {
-  final base = switch (layer) {
-    RainLayer.satellite => eumetsatTileUrl(eumetsatIrLayer),
-    RainLayer.rain => eumetsatTileUrl(eumetsatRainLayer),
-    RainLayer.forecast => 'https://tile.openweathermap.org/map/precipitation_new/{z}/{x}/{y}.png?appid=$apiKey',
-  };
-  return stamp == 0 ? base : '$base&_=$stamp';
+/// Rainbow Weather karoları (developer.rainbow.ai). Yakınlaştırma 0–7.
+const rainbowApi = 'https://api.rainbow.ai/tiles/v1';
+const rainbowLayer = 'precip-global';
+const rainbowMaxZoom = 7;
+
+/// Kaydırıcıdaki kareler (dakika; eksi = geçmiş, artı = tahmin). API: geçmiş en fazla
+/// 2 saat, tahmin en fazla 4 saat, 10 dk adım. Kare başına karo çağrısı ücretli
+/// olduğundan seyrek tutuldu.
+const radarFrames = [-60, -40, -20, 0, 20, 40, 60, 90, 120];
+
+/// [snapshot] (UTC saniye) ve [minutes] karesi için karo şablonu.
+String rainbowTileUrl(int snapshot, int minutes, String key) {
+  final snap = minutes < 0 ? snapshot + minutes * 60 : snapshot;
+  final offset = minutes > 0 ? minutes * 60 : 0;
+  return '$rainbowApi/$rainbowLayer/$snap/$offset/{z}/{x}/{y}?color=0&token=$key';
 }
 
-/// Katman saydamlığı: uydu görüntüsü haritayı tamamen örtmesin.
-double rainTileAlpha(RainLayer layer) => switch (layer) {
-      RainLayer.satellite => 0.6,
-      RainLayer.rain => 0.85,
-      RainLayer.forecast => 0.8,
-    };
+/// Rainbow'un en son haritası (UTC saniye). Anahtar yoksa null.
+final rainbowSnapshotProvider = FutureProvider<int?>((ref) async {
+  const key = Env.rainbowApiKey;
+  if (key.isEmpty) return null;
+  final response = await ref.watch(dioProvider).get<Map<String, Object?>>(
+    '$rainbowApi/snapshot',
+    queryParameters: {'layer': rainbowLayer, 'token': key},
+  );
+  final snap = response.data?['snapshot'];
+  return snap is num ? snap.toInt() : null;
+});
 
-/// Bulut ve yağış: Erdek merkezli harita üzerinde canlı uydu, canlı yağış ve tahmin.
+/// Bulut ve yağış: Erdek merkezli harita üzerinde canlı yağmur, uydu ve tahmin.
 class RainMapScreen extends ConsumerStatefulWidget {
-  const RainMapScreen({super.key, this.apiKey = Env.openWeatherApiKey, this.nativeMap});
+  const RainMapScreen({
+    super.key,
+    this.apiKey = Env.openWeatherApiKey,
+    this.radarKey = Env.rainbowApiKey,
+    this.nativeMap,
+  });
 
+  /// OpenWeather (tahmin listesi).
   final String apiKey;
+
+  /// Rainbow Weather (canlı radar). Boşsa EUMETSAT uydu yağış tahmini.
+  final String radarKey;
 
   /// Testlerde false verilebilir (yerel harita yok).
   final bool? nativeMap;
 
-  /// Ekran açıkken bu aralıkla kareler yeniden çekilir.
+  /// Ekran açıkken bu aralıkla yenilenir.
   static const autoRefresh = Duration(minutes: 10);
 
-  /// Haritanın ilk açılış genişliği (derece): Erdek ve Kapıdağ çevresi.
-  static const spanDeg = 1.4;
+  /// Haritanın ilk açılış genişliği (derece): Erdek ve yaklaşan bulutlar görünsün.
+  static const spanDeg = 2.4;
 
   /// En fazla bu kadar uzaklaştırılabilir (derece): Marmara ve çevresi.
-  /// Daha geniş alanda uydu sunucusu kareleri geç/boş döndürüyor.
-  static const maxSpanDeg = 5.0;
+  static const maxSpanDeg = 6.0;
 
   @override
   ConsumerState<RainMapScreen> createState() => _RainMapScreenState();
 }
 
 class _RainMapScreenState extends ConsumerState<RainMapScreen> {
-  RainLayer _layer = RainLayer.satellite;
+  RainLayer _layer = RainLayer.radar;
   MethodChannel? _channel;
   Timer? _timer;
+  Timer? _player;
   late DateTime _refreshedAt;
+  int _frame = radarFrames.indexOf(0);
 
   bool get _hasMap => widget.nativeMap ?? hasNativeMap;
-  bool get _layerAvailable => _layer != RainLayer.forecast || widget.apiKey.isNotEmpty;
+  bool get _useRainbow => widget.radarKey.isNotEmpty;
 
   @override
   void initState() {
@@ -95,31 +118,73 @@ class _RainMapScreenState extends ConsumerState<RainMapScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _player?.cancel();
     super.dispose();
   }
 
-  Map<String, Object?> _tileArgs() => {
-        'url': _layerAvailable && _layer != RainLayer.forecast
-            ? rainTileUrl(_layer, widget.apiKey, stamp: _refreshedAt.millisecondsSinceEpoch ~/ 1000)
-            : '',
-        'alpha': rainTileAlpha(_layer),
-      };
+  int get _stamp => _refreshedAt.millisecondsSinceEpoch ~/ 1000;
+
+  Map<String, Object?> _tileArgs() {
+    switch (_layer) {
+      case RainLayer.radar:
+        if (_useRainbow) {
+          final snap = ref.read(rainbowSnapshotProvider).value;
+          return {
+            'url': snap == null ? '' : rainbowTileUrl(snap, radarFrames[_frame], widget.radarKey),
+            'alpha': 0.85,
+            'maxZ': rainbowMaxZoom,
+          };
+        }
+        return {'url': '${eumetsatTileUrl(eumetsatRainLayer)}&_=$_stamp', 'alpha': 0.85, 'maxZ': 12};
+      case RainLayer.satellite:
+        return {'url': '${eumetsatTileUrl(eumetsatIrLayer)}&_=$_stamp', 'alpha': 0.6, 'maxZ': 12};
+      case RainLayer.forecast:
+        return {'url': '', 'alpha': 0.8, 'maxZ': 12};
+    }
+  }
 
   void _apply() => unawaited(_channel?.invokeMethod<void>('setTileUrl', _tileArgs()));
 
   void _refresh() {
     if (!mounted) return;
     setState(() => _refreshedAt = ref.read(clockProvider)());
-    if (_layer == RainLayer.forecast) {
-      ref.invalidate(owmForecastProvider);
-    } else {
-      _apply();
+    switch (_layer) {
+      case RainLayer.forecast:
+        ref.invalidate(owmForecastProvider);
+      case RainLayer.radar when _useRainbow:
+        ref.invalidate(rainbowSnapshotProvider); // yeni snapshot gelince _apply (listen)
+      default:
+        _apply();
     }
   }
 
   void _select(RainLayer layer) {
+    _stop();
     setState(() => _layer = layer);
     _apply();
+  }
+
+  void _setFrame(int i) {
+    setState(() => _frame = i);
+    _apply();
+  }
+
+  void _stop() {
+    _player?.cancel();
+    _player = null;
+  }
+
+  void _togglePlay() {
+    if (_player != null) {
+      setState(_stop);
+      return;
+    }
+    setState(() {
+      _player = Timer.periodic(const Duration(milliseconds: 1200), (_) {
+        if (!mounted) return;
+        _setFrame((_frame + 1) % radarFrames.length);
+      });
+    });
   }
 
   static String _hm(DateTime t) {
@@ -127,11 +192,26 @@ class _RainMapScreenState extends ConsumerState<RainMapScreen> {
     return '${l.hour.toString().padLeft(2, '0')}:${l.minute.toString().padLeft(2, '0')}';
   }
 
+  String _frameLabel(AppLocalizations l10n, int? snapshot) {
+    final m = radarFrames[_frame];
+    if (snapshot == null) return '';
+    final time = _hm(DateTime.fromMillisecondsSinceEpoch((snapshot + m * 60) * 1000, isUtc: true));
+    if (m == 0) return l10n.radarFrameNow(time);
+    if (m < 0) return l10n.radarFramePast(time, -m);
+    return l10n.radarFrameFuture(time);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final p = context.palette;
-    final live = _layer != RainLayer.forecast;
+
+    // Yeni snapshot gelince karoları güncelle.
+    ref.listen(rainbowSnapshotProvider, (_, next) {
+      if (_layer == RainLayer.radar && next.hasValue) _apply();
+    });
+    final snapshot = _useRainbow ? ref.watch(rainbowSnapshotProvider).value : null;
+    final showTimeline = _layer == RainLayer.radar && _useRainbow && _hasMap;
 
     final Widget body;
     if (_layer == RainLayer.forecast) {
@@ -148,31 +228,31 @@ class _RainMapScreenState extends ConsumerState<RainMapScreen> {
       );
     } else {
       final args = _tileArgs();
-      body = Stack(
-        fit: StackFit.expand,
-        children: [
-          nativeMapView(
-            params: {
-              'centerLat': ErdekLocation.latitude,
-              'centerLng': ErdekLocation.longitude,
-              'spanDeg': RainMapScreen.spanDeg,
-              'maxSpanDeg': RainMapScreen.maxSpanDeg,
-              'tileUrl': args['url'],
-              'tileAlpha': args['alpha'],
-              'pins': [
-                {'id': 'erdek', 'lat': ErdekLocation.latitude, 'lng': ErdekLocation.longitude, 'title': 'Erdek'},
-              ],
-            },
-            onCreated: (id) => _channel = MethodChannel('erdek/map_$id'),
-          ),
-          if (!_layerAvailable)
-            ColoredBox(
-              color: p.surface,
-              child: MessageView(icon: AppIcons.map, title: l10n.rainMapUnavailable),
-            ),
-        ],
+      body = nativeMapView(
+        params: {
+          'centerLat': ErdekLocation.latitude,
+          'centerLng': ErdekLocation.longitude,
+          'spanDeg': RainMapScreen.spanDeg,
+          'maxSpanDeg': RainMapScreen.maxSpanDeg,
+          'tileUrl': args['url'],
+          'tileAlpha': args['alpha'],
+          'tileMaxZ': args['maxZ'],
+          'pins': [
+            {'id': 'erdek', 'lat': ErdekLocation.latitude, 'lng': ErdekLocation.longitude, 'title': 'Erdek'},
+          ],
+        },
+        onCreated: (id) {
+          _channel = MethodChannel('erdek/map_$id');
+          _apply();
+        },
       );
     }
+
+    final (note, attribution) = switch (_layer) {
+      RainLayer.radar when _useRainbow => (l10n.radarNote, l10n.radarAttribution),
+      RainLayer.radar || RainLayer.satellite => (l10n.rainMapLiveNote, l10n.rainMapLiveAttribution),
+      RainLayer.forecast => (l10n.rainMapNote, l10n.rainMapAttribution),
+    };
 
     return Scaffold(
       body: Column(
@@ -208,10 +288,48 @@ class _RainMapScreenState extends ConsumerState<RainMapScreen> {
               child: ClipRRect(borderRadius: AppRadius.cardAll, child: body),
             ),
           ),
+          if (showTimeline)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, 0),
+              child: Row(
+                children: [
+                  IconButton(
+                    key: const Key('radar_play'),
+                    tooltip: _player == null ? l10n.radarPlay : l10n.radarPause,
+                    onPressed: snapshot == null ? null : _togglePlay,
+                    icon: AppIcon(_player == null ? AppIcons.play : AppIcons.pause, size: 26, color: p.primary),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _frameLabel(l10n, snapshot),
+                          key: const Key('radar_frame_label'),
+                          style: AppTypography.label.copyWith(color: p.textHeading),
+                        ),
+                        Slider(
+                          key: const Key('radar_slider'),
+                          value: _frame.toDouble(),
+                          max: (radarFrames.length - 1).toDouble(),
+                          divisions: radarFrames.length - 1,
+                          onChanged: snapshot == null
+                              ? null
+                              : (v) {
+                                  _stop();
+                                  _setFrame(v.round());
+                                },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.md, AppSpacing.page, AppSpacing.md),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -221,15 +339,9 @@ class _RainMapScreenState extends ConsumerState<RainMapScreen> {
                     style: AppTypography.label.copyWith(color: p.textHeading),
                   ),
                   const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    live ? l10n.rainMapLiveNote : l10n.rainMapNote,
-                    style: AppTypography.tabLabel.copyWith(color: p.textSecondary),
-                  ),
+                  Text(note, style: AppTypography.tabLabel.copyWith(color: p.textSecondary)),
                   const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    live ? l10n.rainMapLiveAttribution : l10n.rainMapAttribution,
-                    style: AppTypography.tabLabel.copyWith(color: p.textSecondary),
-                  ),
+                  Text(attribution, style: AppTypography.tabLabel.copyWith(color: p.textSecondary)),
                 ],
               ),
             ),

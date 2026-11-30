@@ -268,7 +268,7 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
       map.cameraZoomRange = MKMapView.CameraZoomRange(maxCenterCoordinateDistance: maxSpan * 111_000 * 1.6)
     }
     // Hava katmanı: {z}/{x}/{y} veya {bbox} (WMS, EPSG:3857) şablonlu adres.
-    setTileUrl(params?["tileUrl"] as? String, alpha: params?["tileAlpha"] as? Double)
+    setTileUrl(params?["tileUrl"] as? String, alpha: params?["tileAlpha"] as? Double, maxZ: params?["tileMaxZ"] as? Int)
     let status = CLLocationManager().authorizationStatus
     map.showsUserLocation = status == .authorizedWhenInUse || status == .authorizedAlways
     setPins(params?["pins"] as? [[String: Any]] ?? [])
@@ -285,9 +285,9 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
         result(nil)
       } else if call.method == "setTileUrl" {
         if let dict = call.arguments as? [String: Any] {
-          self.setTileUrl(dict["url"] as? String, alpha: dict["alpha"] as? Double)
+          self.setTileUrl(dict["url"] as? String, alpha: dict["alpha"] as? Double, maxZ: dict["maxZ"] as? Int)
         } else {
-          self.setTileUrl(call.arguments as? String, alpha: nil)
+          self.setTileUrl(call.arguments as? String, alpha: nil, maxZ: nil)
         }
         result(nil)
       } else {
@@ -301,7 +301,7 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
   private var tileOverlay: ErdekTileOverlay?
 
   /// Hava katmanını değiştirir; nil/boş ise kaldırır.
-  private func setTileUrl(_ template: String?, alpha: Double?) {
+  private func setTileUrl(_ template: String?, alpha: Double?, maxZ: Int?) {
     if let old = tileOverlay {
       map.removeOverlay(old)
       tileOverlay = nil
@@ -310,7 +310,8 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
     let overlay = ErdekTileOverlay(template: template)
     overlay.alpha = CGFloat(alpha ?? 0.8)
     overlay.canReplaceMapContent = false
-    overlay.maximumZ = 12
+    // Kaynağın en yüksek seviyesi (ör. radar 7); daha yakında MapKit bu kareleri büyütür.
+    overlay.maximumZ = maxZ ?? 12
     map.addOverlay(overlay, level: .aboveLabels)
     tileOverlay = overlay
   }

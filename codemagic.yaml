@@ -6,6 +6,7 @@
 #   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (p8 dosyasının tamamı),
 #   MATCH_PASSWORD, MATCH_GIT_URL, SUPABASE_URL, SUPABASE_ANON_KEY,
 #   OPENWEATHER_API_KEY (yağış haritası; yoksa harita gizlenir)
+#   RAINBOW_API_KEY (canlı yağmur radarı, developer.rainbow.ai; yoksa uydu tahmini)
 #
 # İmzalama GitHub'dakiyle aynı: fastlane match (sertifikalar erdek-certificates reposunda).
 workflows:

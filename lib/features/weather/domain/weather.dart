@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 /// Anlık hava durumu (MET Norway Locationforecast "compact").
 class CurrentWeather {
   const CurrentWeather({
@@ -96,6 +98,9 @@ class CurrentWeather {
   int? get windSpeedKmh => windSpeedMs == null ? null : (windSpeedMs! * 3.6).round();
 
   int get roundedTemperature => temperatureC.round();
+
+  /// Hissedilen sıcaklık (°C); nem veya rüzgâr yoksa null.
+  double? get feelsLikeC => apparentTemperature(temperatureC, relativeHumidity, windSpeedMs);
 
   bool get isNight => symbolCode.endsWith('_night');
 
@@ -326,6 +331,10 @@ class HourlyWeather {
   final double? cloudPercent;
   final double? humidityPercent;
 
+  /// Hissedilen sıcaklık (°C).
+  double? get feelsLikeC =>
+      temperatureC == null ? null : apparentTemperature(temperatureC!, humidityPercent, windSpeedMs);
+
   /// Erdek saati (UTC+3).
   DateTime get erdekTime => time.toUtc().add(const Duration(hours: 3));
 
@@ -344,4 +353,14 @@ int beaufort(double ms) {
     if (ms < limits[i]) return i;
   }
   return 12;
+}
+
+/// Hissedilen sıcaklık (Steadman "apparent temperature", gölgede; Avustralya
+/// Meteoroloji Bürosu formülü): AT = T + 0,33·e − 0,70·v − 4,00
+/// e: su buharı basıncı (hPa) = RH/100 · 6,105 · exp(17,27·T / (237,7 + T)), v: rüzgâr (m/s).
+/// Nem veya rüzgâr bilinmiyorsa null.
+double? apparentTemperature(double tempC, double? humidityPercent, double? windMs) {
+  if (humidityPercent == null || windMs == null) return null;
+  final e = humidityPercent / 100 * 6.105 * math.exp(17.27 * tempC / (237.7 + tempC));
+  return tempC + 0.33 * e - 0.70 * windMs - 4.00;
 }

@@ -160,10 +160,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Bulut ve yağış haritası'), findsOneWidget);
     expect(find.text('Yenile'), findsOneWidget);
-    expect(find.text('Yağış (canlı)'), findsOneWidget);
+    expect(find.text('Yağmur (canlı)'), findsOneWidget);
     expect(find.text('Harita bu cihazda gösterilemiyor.'), findsOneWidget);
 
-    await tester.tap(find.text('Yağış (canlı)'));
+    await tester.tap(find.text('Uydu'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('rain_map_refresh')));
     await tester.pumpAndSettle();
@@ -173,10 +173,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Tahmin: OpenWeather'), findsOneWidget);
 
-    expect(rainTileUrl(RainLayer.satellite, ''), contains('layers=mtg_fd:ir105_hrfi'));
-    expect(rainTileUrl(RainLayer.rain, ''), contains('layers=mtg_fd:h40b'));
-    expect(rainTileUrl(RainLayer.rain, ''), contains('bbox={bbox}'));
-    expect(rainTileUrl(RainLayer.forecast, 'k', stamp: 5), endsWith('appid=k&_=5'));
+    expect(eumetsatTileUrl(eumetsatIrLayer), contains('layers=mtg_fd:ir105_hrfi'));
+    expect(eumetsatTileUrl(eumetsatRainLayer), contains('bbox={bbox}'));
+    // Rainbow: geçmiş kare snapshot'tan geri, tahmin karesi ofsetle (saniye).
+    expect(rainbowTileUrl(1000000, -20, 'k'), contains('/precip-global/998800/0/{z}/{x}/{y}?color=0&token=k'));
+    expect(rainbowTileUrl(1000000, 60, 'k'), contains('/precip-global/1000000/3600/'));
+    expect(radarFrames, contains(0));
+  });
+
+  test('hissedilen sıcaklık', () {
+    // Serin ve rüzgârlı: gerçekten daha soğuk hissedilir.
+    expect(apparentTemperature(10, 70, 8)!, lessThan(5));
+    // Sıcak ve nemli, rüzgârsız: daha sıcak hissedilir.
+    expect(apparentTemperature(30, 70, 0)!, greaterThan(33));
+    expect(apparentTemperature(20, null, 3), isNull);
   });
 
   testWidgets('detaylı tahmin: yenile düğmesi', (tester) async {

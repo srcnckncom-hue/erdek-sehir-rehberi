@@ -210,6 +210,7 @@ class _NowCard extends StatelessWidget {
     final p = context.palette;
     final w = weather;
     final details = <(AppIconData, String)>[
+      if (w.feelsLikeC case final f?) (AppIcons.thermometer, l10n.feelsLike(f.round())),
       if (w.relativeHumidity case final h?) (AppIcons.humidity, l10n.humidityLabel(h.round())),
       if (w.windSpeedKmh case final kmh?) (AppIcons.wind, l10n.windLabel(kmh)),
       if (w.minTemperatureC != null && w.maxTemperatureC != null)

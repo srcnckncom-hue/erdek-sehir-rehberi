@@ -12,6 +12,7 @@ class HeroWeather {
     this.humidityLabel,
     this.windLabel,
     this.rangeLabel,
+    this.feelsLikeLabel,
   });
 
   /// ör. 16
@@ -29,6 +30,9 @@ class HeroWeather {
 
   /// ör. "14°/22°"
   final String? rangeLabel;
+
+  /// "Hissedilen 8°" — varsa nem yerine gösterilir.
+  final String? feelsLikeLabel;
 }
 
 /// Ana sayfanın üst kısmı: Erdek fotoğrafı, selamlama, menü, zil,
@@ -196,7 +200,9 @@ class HeroHeader extends StatelessWidget {
                     _DetailRow(
                       style: detailStyle,
                       items: [
-                        if (weather!.humidityLabel != null)
+                        if (weather!.feelsLikeLabel != null)
+                          (AppIcons.thermometer, weather!.feelsLikeLabel!)
+                        else if (weather!.humidityLabel != null)
                           (AppIcons.humidity, weather!.humidityLabel!),
                         if (weather!.windLabel != null) (AppIcons.wind, weather!.windLabel!),
                         if (weather!.rangeLabel != null)

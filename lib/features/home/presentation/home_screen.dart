@@ -557,6 +557,7 @@ class _Hero extends StatelessWidget {
         temperature: data.roundedTemperature,
         symbolCode: data.symbolCode,
         description: data.descriptionTr,
+        feelsLikeLabel: data.feelsLikeC == null ? null : l10n.feelsLike(data.feelsLikeC!.round()),
         humidityLabel: data.relativeHumidity == null
             ? null
             : l10n.humidityLabel(data.relativeHumidity!.round()),

@@ -96,7 +96,7 @@ class ErdekMapView(context: Context, viewId: Int, params: Map<*, *>?, messenger:
             }
         }
         setPins(params?.get("pins") as? List<*> ?: emptyList<Any>())
-        setTileUrl(params?.get("tileUrl") as? String, (params?.get("tileAlpha") as? Number)?.toFloat())
+        setTileUrl(params?.get("tileUrl") as? String, (params?.get("tileAlpha") as? Number)?.toFloat(), (params?.get("tileMaxZ") as? Number)?.toInt())
         if (params?.get("fit") == true) map.addOnFirstLayoutListener { _, _, _, _, _ -> fitAll() }
 
         channel.setMethodCallHandler { call, result ->
@@ -106,9 +106,9 @@ class ErdekMapView(context: Context, viewId: Int, params: Map<*, *>?, messenger:
             } else if (call.method == "setTileUrl") {
                 val args = call.arguments
                 if (args is Map<*, *>) {
-                    setTileUrl(args["url"] as? String, (args["alpha"] as? Number)?.toFloat())
+                    setTileUrl(args["url"] as? String, (args["alpha"] as? Number)?.toFloat(), (args["maxZ"] as? Number)?.toInt())
                 } else {
-                    setTileUrl(args as? String, null)
+                    setTileUrl(args as? String, null, null)
                 }
                 result.success(null)
             } else {
@@ -120,14 +120,14 @@ class ErdekMapView(context: Context, viewId: Int, params: Map<*, *>?, messenger:
     override fun getView(): View = map
 
     /** Hava katmanı ({z}/{x}/{y} veya WMS {bbox} şablonlu adres); null/boş ise kaldırır. */
-    private fun setTileUrl(template: String?, alpha: Float?) {
+    private fun setTileUrl(template: String?, alpha: Float?, maxZ: Int?) {
         weatherTiles?.let {
             map.overlays.remove(it)
             it.onDetach(map)
         }
         weatherTiles = null
         if (!template.isNullOrEmpty()) {
-            val source = object : OnlineTileSourceBase("erdek-weather-${template.hashCode()}", 1, 12, 256, ".png", arrayOf("")) {
+            val source = object : OnlineTileSourceBase("erdek-weather-${template.hashCode()}", 1, maxZ ?: 12, 256, ".png", arrayOf("")) {
                 override fun getTileURLString(index: Long): String {
                     val z = MapTileIndex.getZoom(index)
                     val x = MapTileIndex.getX(index)

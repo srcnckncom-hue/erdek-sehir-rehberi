@@ -28,5 +28,8 @@ abstract final class Env {
   /// Ücretsiz plan; anahtar uygulamada bulunur ama repoya GİRMEZ.
   static const openWeatherApiKey = String.fromEnvironment('OPENWEATHER_API_KEY');
 
+  /// Rainbow Weather (canlı yağmur radarı karoları). Boşsa uydu tahmini kullanılır.
+  static const rainbowApiKey = String.fromEnvironment('RAINBOW_API_KEY');
+
   static bool get isProd => appEnv == 'prod';
 }

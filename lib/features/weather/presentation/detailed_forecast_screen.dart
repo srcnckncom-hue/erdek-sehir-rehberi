@@ -383,6 +383,10 @@ class ForecastTable extends StatelessWidget {
       }),
       _Row(l10n.forecastRowPressure, 30, (c) => t(c.hour.pressureHpa?.round().toString(), style: small)),
       _Row(l10n.forecastRowTemp, 30, (c) => t(c.hour.temperatureC == null ? null : '${c.hour.temperatureC!.round()}°')),
+      _Row(l10n.forecastRowFeelsLike, 30, (c) {
+        final f = c.hour.feelsLikeC;
+        return t(f == null ? null : '${f.round()}°', style: small);
+      }),
       _Row(l10n.forecastRowHumidity, 30, (c) => t(c.hour.humidityPercent?.round().toString(), style: small)),
       _Row(l10n.forecastRowSeaTemp, 30, (c) => t(c.waterTempC == null ? null : '${c.waterTempC!.round()}°')),
       _Row(l10n.forecastRowWave, 30, (c) {

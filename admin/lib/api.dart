@@ -140,13 +140,25 @@ class Api {
 
   Future<bool> isAdmin() async => (await _get('admins?select=user_id')).isNotEmpty;
 
+  // Reklam işlemleri RPC ile: adresinde "/ads?" geçen istekleri tarayıcıdaki
+  // reklam engelleyiciler kesiyor (ERR_BLOCKED_BY_CLIENT). supabase/migrations/0014.
+  Future<Object?> _rpc(String name, [Map<String, dynamic> body = const {}]) async {
+    final res = await http.post(
+      Uri.parse('$base/rest/v1/rpc/$name'),
+      headers: await _headers(),
+      body: jsonEncode(body),
+    );
+    _check(res);
+    return res.body.isEmpty ? null : jsonDecode(res.body);
+  }
+
   Future<List<AdSlotInfo>> slots() async => [
-        for (final j in await _get('ad_slots?select=*&order=id'))
+        for (final j in (await _rpc('admin_promo_slots') as List<dynamic>? ?? const []))
           AdSlotInfo.fromJson(j as Map<String, dynamic>),
       ];
 
   Future<List<AdItem>> ads() async => [
-        for (final j in await _get('ads?select=*,ad_placements(slot_id)&order=created_at.desc'))
+        for (final j in (await _rpc('admin_promo_list') as List<dynamic>? ?? const []))
           AdItem.fromJson(j as Map<String, dynamic>),
       ];
 
@@ -154,44 +166,20 @@ class Api {
   Future<List<AdStat>> stats({String? adId, int days = 30}) async {
     final from = DateTime.now().toUtc().subtract(Duration(days: days));
     final day = '${from.year}-${from.month.toString().padLeft(2, '0')}-${from.day.toString().padLeft(2, '0')}';
-    final filter = adId == null ? '' : '&ad_id=eq.$adId';
     return [
-      for (final j in await _get('ad_stats_daily?select=*&day=gte.$day$filter&order=day.desc'))
+      for (final j in (await _rpc('admin_promo_stats', {'p_from': day, 'p_ad_id': adId}) as List<dynamic>? ?? const []))
         AdStat.fromJson(j as Map<String, dynamic>),
     ];
   }
 
   /// Yeni reklam ya da güncelleme; reklam id'sini döndürür.
   Future<String> saveAd({String? id, required Map<String, dynamic> fields, required List<String> slotIds}) async {
-    final headers = await _headers(extra: {'Prefer': 'return=representation'});
-    final http.Response res;
-    if (id == null) {
-      res = await http.post(Uri.parse('$base/rest/v1/ads'), headers: headers, body: jsonEncode(fields));
-    } else {
-      res = await http.patch(Uri.parse('$base/rest/v1/ads?id=eq.$id'), headers: headers, body: jsonEncode(fields));
-    }
-    _check(res);
-    final adId = ((jsonDecode(res.body) as List<dynamic>).first as Map<String, dynamic>)['id'] as String;
-
-    final del = await http.delete(
-      Uri.parse('$base/rest/v1/ad_placements?ad_id=eq.$adId'),
-      headers: await _headers(),
-    );
-    _check(del);
-    if (slotIds.isNotEmpty) {
-      final ins = await http.post(
-        Uri.parse('$base/rest/v1/ad_placements'),
-        headers: await _headers(),
-        body: jsonEncode([for (final s in slotIds) {'ad_id': adId, 'slot_id': s}]),
-      );
-      _check(ins);
-    }
-    return adId;
+    final result = await _rpc('admin_promo_save', {'p_id': id, 'p_fields': fields, 'p_slots': slotIds});
+    return result as String;
   }
 
   Future<void> deleteAd(AdItem ad) async {
-    final res = await http.delete(Uri.parse('$base/rest/v1/ads?id=eq.${ad.id}'), headers: await _headers());
-    _check(res);
+    await _rpc('admin_promo_delete', {'p_id': ad.id});
     // Görsel silinemese de reklam silinmiş olur.
     try {
       await http.delete(

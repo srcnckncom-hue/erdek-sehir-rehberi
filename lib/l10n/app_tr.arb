@@ -1425,8 +1425,8 @@
     }
   },
   "rainMapTitle": "Bulut ve yağış haritası",
-  "rainMapSubtitle": "Erdek çevresi · canlı uydu ve yağış",
-  "rainMapLayer": "{layer, select, satellite{Uydu (canlı)} rain{Yağış (canlı)} forecast{Yağış/kar %} other{}}",
+  "rainMapSubtitle": "Erdek çevresi · canlı yağmur ve bulut",
+  "rainMapLayer": "{layer, select, radar{Yağmur (canlı)} satellite{Uydu} forecast{Yağış/kar %} other{}}",
   "@rainMapLayer": {
     "placeholders": {
       "layer": {
@@ -1534,5 +1534,45 @@
   },
   "owmDry": "Yağış beklenmiyor",
   "forecastRowPop": "Yağış ihtimali, %",
-  "forecastRowSnow": "Kar, mm"
+  "forecastRowSnow": "Kar, mm",
+  "radarFrameNow": "Şimdi · {time}",
+  "@radarFrameNow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "radarFramePast": "{time} · {minutes} dk önce",
+  "@radarFramePast": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "radarFrameFuture": "{time} · tahmin",
+  "@radarFrameFuture": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "radarPlay": "Oynat",
+  "radarPause": "Durdur",
+  "radarNote": "Canlı yağmur haritası: radar ve uydu verileri, 10 dakikada bir güncellenir. Kaydırıcıyla son 1 saati ve önümüzdeki 2 saatin tahminini görün, ▶ ile bulutların hareketini izleyin.",
+  "radarAttribution": "Yağmur haritası: Rainbow Weather (rainbow.ai)",
+  "feelsLike": "Hissedilen {value}°",
+  "@feelsLike": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "forecastRowFeelsLike": "Hissedilen"
 }

@@ -112,7 +112,10 @@ Data sources:
 - On-duty pharmacies: the public list published by the Balıkesir Chamber of Pharmacists, collected twice a day by our server.
 - Prayer times: Presidency of Religious Affairs (Diyanet) data.
 - Ferry/bus timetables: published timetables of the operators (Gestaş, Balıkesir Metropolitan Municipality).
-- Weather: MET Norway (CC BY 4.0). Sea temperature/waves: E.U. Copernicus Marine Service.
+- Weather: MET Norway (CC BY 4.0). Chance of rain/snow (3-hourly): OpenWeather. Sea temperature/waves: E.U. Copernicus Marine Service.
+- Live rain map (radar + satellite, past hour and 2-hour nowcast): Rainbow Weather tiles API. Satellite cloud layer: EUMETSAT EUMETView (Meteosat). Both attributed on screen.
+- "Feels like" temperature is calculated on the device from temperature, humidity and wind.
+- Fishing "solunar" times and moon phase are calculated on the device (astronomy formulas, no network).
 - Local football club fixtures: public pages of Balıkesir ASKF.
 - Other content (phone numbers, announcements, events, places) is entered by us through our own admin panel.
 
@@ -121,6 +124,8 @@ Permissions (all optional, asked only when the related feature is used):
 - Notifications: prayer-time reminders, departure reminders, optional announcement push notifications (Firebase Cloud Messaging topics, no personal data).
 - Calendar: "Add to calendar" for an event uses the system event editor (write-only).
 
+Siri / Shortcuts: App Shortcuts (App Intents) for "on-duty pharmacy", "next ferry" and "next prayer time". No SiriKit permission is requested.
+
 Ads: banners are from local businesses and are published by us. No third-party ad network, no tracking, no IDFA.
 
 The app is designed for iPhone in portrait orientation.
@@ -128,7 +133,9 @@ The app is designed for iPhone in portrait orientation.
 
 ## 5. Gönderim öncesi kontrol listesi
 
-- [ ] Supabase'de `supabase/manual/2026-11-30_yayin_oncesi_temizlik.sql` çalıştırıldı, son sorgu **boş** döndü.
+- [x] Supabase'de `supabase/manual/2026-11-30_yayin_oncesi_temizlik.sql` çalıştırıldı (30.11 kontrol: panel belgelerinde ÖRNEK / sahte numara yok).
+- [ ] Telefonlar: "sercan çeken" (kişisel cep, "Kamu Kurumları" altında) silindi.
+- [ ] İşletmeler ve Etkinlikler boş değil (en az birkaç gerçek kayıt) — boş bölüm "eksik uygulama" (2.1) reddi riskidir.
 - [ ] Panelde gerçek dışı numara / ÖRNEK yazısı kalmadı (Telefonlar, Duyurular, Ulaşım, Gezilecek Yerler).
 - [ ] Codemagic "iOS TestFlight" yeşil. Adımda `✓ ... panelden güncellendi` satırları görünüyor.
 - [ ] TestFlight'ta: ilk açılış (tanıtım), internet kapalıyken açılış, eczane, vakit bildirimi, widget, harita/konum izni, takvime ekle, reklam.
