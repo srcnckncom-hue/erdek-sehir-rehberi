@@ -78,6 +78,7 @@ abstract final class AppIcons {
   static AppIconData get lightbulb => _d(PhosphorIconsDuotone.lightbulb);
   static AppIconData get ramadan => _d(PhosphorIconsDuotone.moon);
   static AppIconData get sea => _d(PhosphorIconsDuotone.waves);
+  static AppIconData get fish => _d(PhosphorIconsDuotone.fish);
   static AppIconData get map => _d(PhosphorIconsDuotone.mapPinLine);
   static AppIconData get nearby => _d(PhosphorIconsDuotone.navigationArrow);
   static AppIconData get businesses => _d(PhosphorIconsDuotone.buildings);

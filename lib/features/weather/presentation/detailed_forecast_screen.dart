@@ -17,6 +17,7 @@ import '../../prayer/domain/prayer_times.dart';
 import '../../sea/sea.dart';
 import '../data/weather_repository.dart';
 import '../domain/moon.dart';
+import '../domain/solunar.dart';
 import '../domain/weather.dart';
 import 'rain_map_screen.dart';
 import 'weather_screen.dart' show WindArrow;
@@ -139,11 +140,16 @@ class _DetailedForecastScreenState extends ConsumerState<DetailedForecastScreen>
       if (hours.isEmpty) {
         children.add(MessageView(icon: StateIcons.empty, title: l10n.forecastDetailEmpty));
       } else {
+        final periods = Solunar.periods(
+          hours.first.time.toUtc(),
+          hours.last.time.toUtc().add(const Duration(hours: 1)),
+        );
         children.add(
           ForecastTable(
             key: const Key('forecast_table'),
             columns: [
-              for (final h in hours) ForecastColumn.build(h, sea: sea, prayer: prayer),
+              for (final h in hours)
+                ForecastColumn.build(h, sea: sea, prayer: prayer, solunarPeriods: periods),
             ],
             unit: _unit,
           ),
@@ -152,6 +158,10 @@ class _DetailedForecastScreenState extends ConsumerState<DetailedForecastScreen>
     }
 
     final moon = MoonInfo.at(now);
+    final local = now.toUtc().add(const Duration(hours: 3));
+    final today = Solunar.day(local.year, local.month, local.day);
+    String ranges(List<SolunarPeriod> ps) =>
+        ps.isEmpty ? '–' : ps.map((x) => '${_hm(x.start)}–${_hm(x.end)}').join(', ');
     children.addAll([
       const SizedBox(height: AppSpacing.lg),
       Padding(
@@ -170,6 +180,21 @@ class _DetailedForecastScreenState extends ConsumerState<DetailedForecastScreen>
             title: Text(l10n.moonPhaseName(moon.phase.key), style: AppTypography.label.copyWith(color: p.textHeading)),
             subtitle: Text(
               l10n.moonIllumination(moon.illuminationPercent),
+              style: AppTypography.tabLabel.copyWith(color: p.textSecondary),
+            ),
+          ),
+          ListTile(
+            key: const Key('solunar_tile'),
+            isThreeLine: true,
+            leading: AppIcon(AppIcons.fish, size: 26, color: p.primary),
+            title: Text(l10n.solunarTitle, style: AppTypography.label.copyWith(color: p.textHeading)),
+            subtitle: Text(
+              [
+                l10n.solunarMajor(ranges(today.majors)),
+                l10n.solunarMinor(ranges(today.minors)),
+                if (today.moonBoost > 0) l10n.solunarMoonBoost,
+                l10n.solunarNote,
+              ].join('\n'),
               style: AppTypography.tabLabel.copyWith(color: p.textSecondary),
             ),
           ),
@@ -230,9 +255,15 @@ class ForecastColumn {
     this.seaHour,
     this.sunrise,
     this.sunset,
+    this.solunar = 0,
   });
 
-  factory ForecastColumn.build(HourlyWeather h, {SeaData? sea, PrayerTimesData? prayer}) {
+  factory ForecastColumn.build(
+    HourlyWeather h, {
+    SeaData? sea,
+    PrayerTimesData? prayer,
+    List<SolunarPeriod> solunarPeriods = const [],
+  }) {
     final local = h.erdekTime;
     final date = CalendarDate(local.year, local.month, local.day);
     final day = prayer?.dayFor(date);
@@ -244,8 +275,16 @@ class ForecastColumn {
       seaHour: sea?.hourNear(h.time.toUtc()),
       sunrise: sunrise != null && sunrise.hour == local.hour ? sunrise : null,
       sunset: sunset != null && sunset.hour == local.hour ? sunset : null,
+      solunar: Solunar.hourRating(
+        h.time.toUtc(),
+        solunarPeriods,
+        moonBoost: Solunar.moonBoost(MoonInfo.at(h.time)),
+      ),
     );
   }
+
+  /// Balık (solunar) puanı: 0 = dönem dışı, 1 = küçük, 2 = büyük, 3 = büyük + yeni ay/dolunay.
+  final int solunar;
 
   final HourlyWeather hour;
   final double? waterTempC;
@@ -330,6 +369,16 @@ class ForecastTable extends StatelessWidget {
       _Row(l10n.forecastRowWavePeriod, 30, (c) {
         final s = c.seaHour?.wavePeriodS;
         return t(s == null ? null : dec(s, 1), style: small);
+      }),
+      _Row(l10n.forecastRowSolunar, 30, (c) {
+        if (c.solunar == 0) return t('·', style: small);
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < c.solunar; i++)
+              AppIcon(AppIcons.fish, size: 13, color: c.solunar >= 2 ? const Color(0xFF2E7D32) : p.primary),
+          ],
+        );
       }),
       _Row(l10n.forecastRowSun, 30, (c) {
         if (c.sunrise != null) return t('↑${c.sunrise}', style: small.copyWith(color: const Color(0xFFF49022)));

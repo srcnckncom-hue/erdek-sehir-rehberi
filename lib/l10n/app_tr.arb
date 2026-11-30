@@ -1466,5 +1466,25 @@
   "satelliteNote": "Meteosat kızılötesi görüntüsü: beyaz alanlar bulut. Yaklaşık 10 dakika–1 saatte bir yenilenir; yenilemek için ↻'ye dokunun. İki parmakla yakınlaştırabilirsiniz.",
   "satelliteAttribution": "Uydu: EUMETSAT, MET Norway aracılığıyla (CC BY 4.0)",
   "satelliteError": "Uydu görüntüsü alınamadı.",
-  "rainMapShort": "Uydu ve yağış"
+  "rainMapShort": "Uydu ve yağış",
+  "forecastRowSolunar": "Balık (solunar)",
+  "solunarTitle": "Balık · solunar tahmini (bugün)",
+  "solunarMajor": "Büyük dönem: {times}",
+  "@solunarMajor": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "solunarMinor": "Küçük dönem: {times}",
+  "@solunarMinor": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "solunarMoonBoost": "Yeni ay / dolunaya yakın: daha verimli gün",
+  "solunarNote": "Ay'ın konumuna dayanan geleneksel yöntem: büyük dönem Ay tepede/ayak altındayken (±1 saat), küçük dönem Ay doğarken/batarken (±30 dk). Rüzgâr, dalga ve su sıcaklığı da en az bunun kadar etkilidir."
 }

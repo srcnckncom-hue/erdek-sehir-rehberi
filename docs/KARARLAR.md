@@ -306,3 +306,12 @@
   - Canlı bulut: MET Norway geosatellite 1.4 (Meteosat kızılötesi, EUMETSAT "Essential" veri, CC BY 4.0, User-Agent zorunlu). area=mediterranean (varsayılan) / europe; PNG, en az saatte bir, bazen 10 dk'da bir. "Uydu (canlı)" sekmesi: InteractiveViewer ile yakınlaştırma, Last-Modified'dan "Uydu görüntüsü: HH:mm", ↻ ile yeniden çekme. EUMETView WMS denendi: görüntüler saatlerce gecikmeli görünüyordu ve EPSG:3857 listelenmiyordu → kullanılmadı.
   - Ekran adı "Bulut ve yağış haritası"; katmanlar: Uydu (canlı) · Yağış · Bulut (OpenWeather, ~3 saat). Hava sayfası düğmesi "Uydu ve yağış".
   - Açık soru: mediterranean bölgesinin Marmara'yı kapsadığı TestFlight'ta doğrulanmalı; kapsamıyorsa varsayılan europe yapılacak.
+
+## r42 — Balık için solunar tahmini (1.1, 30.11.2026)
+
+- Kullanıcı isteği: "balık için solunar tahmini de ekleyelim".
+- Yöntem: John Alden Knight solunar. Büyük dönem = Ay üst geçişi (tepe) ve alt geçişi (ayak altı) ±1 saat; küçük dönem = Ay doğuşu/batışı ±30 dk. Yeni ay/dolunaya ±2 gün → +1 puan.
+- Hesap tamamen cihazda, ağ yok: lib/features/weather/domain/solunar.dart. Paul Schlyter düşük hassasiyetli Ay efemerisi (ana pertürbasyonlar + topo-merkezli paralaks), Erdek 40.3955 K / 27.793 D, 10 dk adımla tarama. Doğuş/batış eşiği −0,583°. Hassasiyet birkaç dakika (dönem pencereleri için yeterli). Harici API/kütüphane yok.
+- Doğrulama: 1 Aralık 2026 (son dördün) Ay ~07:05'te tepede, ~00:23 doğar, ~13:34 batar, ~19:27 ayak altında — fiziksel beklentiyle uyumlu (son dördünde Ay güneş saatiyle ~06:00'da tepede; Erdek'te güneş öğlesi ~12:58). Testler ±15 dk tolerans.
+- Arayüz: Detaylı tahmin tablosunda "Balık (solunar)" satırı — saat başına 0–3 balık ikonu (·: dönem dışı, 1: küçük, 2: büyük, 3: büyük + yeni ay/dolunay). Altta "Balık · solunar tahmini (bugün)" kartı: büyük/küçük dönem saat aralıkları + açıklama notu ("rüzgâr, dalga, su sıcaklığı da en az bunun kadar etkili").
+- Solunar geleneksel/halk yöntemidir, bilimsel garanti değil; metin buna göre temkinli yazıldı.

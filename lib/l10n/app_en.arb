@@ -642,5 +642,25 @@
   "satelliteNote": "Meteosat infrared image: white areas are clouds. Refreshed about every 10 minutes to 1 hour; tap ↻ to reload. Pinch to zoom.",
   "satelliteAttribution": "Satellite: EUMETSAT via MET Norway (CC BY 4.0)",
   "satelliteError": "Couldn't load the satellite image.",
-  "rainMapShort": "Satellite & rain"
+  "rainMapShort": "Satellite & rain",
+  "forecastRowSolunar": "Fishing (solunar)",
+  "solunarTitle": "Fishing · solunar forecast (today)",
+  "solunarMajor": "Major: {times}",
+  "@solunarMajor": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "solunarMinor": "Minor: {times}",
+  "@solunarMinor": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "solunarMoonBoost": "Near new / full moon: a more productive day",
+  "solunarNote": "A traditional method based on the moon's position: major periods while the moon is overhead/underfoot (±1 h), minor periods at moonrise/moonset (±30 min). Wind, waves and water temperature matter at least as much."
 }
