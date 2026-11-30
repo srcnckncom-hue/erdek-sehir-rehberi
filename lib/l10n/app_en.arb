@@ -82,7 +82,7 @@
   "noDutyRecord": "No record",
   "lastUpdated": "Last updated: {time}",
   "offlineBanner": "Offline · Last updated: {time}",
-  "pharmacySourceNote": "The duty list is fetched automatically every day from the list published by the Balıkesir Chamber of Pharmacists. Changes are possible; please call before you go.",
+  "pharmacySourceNote": "The duty list is updated automatically every day. Changes are possible; please call the pharmacy before you go.",
   "pharmacyEmptyTitle": "No duty record for today",
   "pharmacyEmptyMessage": "The duty list may not have been updated yet. In an emergency, call 112.",
   "callEmergency": "Call 112",

@@ -212,7 +212,7 @@
       }
     }
   },
-  "pharmacySourceNote": "Nöbet listesi Balıkesir Eczacı Odası'nın yayınladığı listeden her gün otomatik alınır. Değişiklik olabilir; lütfen gitmeden önce arayın.",
+  "pharmacySourceNote": "Nöbet listesi her gün otomatik güncellenir. Değişiklik olabilir; lütfen gitmeden önce eczaneyi arayın.",
   "pharmacyEmptyTitle": "Bugün için nöbet kaydı yok",
   "pharmacyEmptyMessage": "Nöbet listesi henüz güncellenmemiş olabilir. Acil durumda 112'yi arayın.",
   "callEmergency": "112'yi ara",

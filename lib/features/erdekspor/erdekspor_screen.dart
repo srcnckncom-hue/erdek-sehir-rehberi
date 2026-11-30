@@ -106,7 +106,6 @@ class _ErdeksporScreenState extends ConsumerState<ErdeksporScreen> {
           padding: AppSpacing.pagePadding,
           child: Text(
             [
-              l10n.erdeksporSource,
               if (data.fetchedAt case final t?) l10n.erdeksporUpdated(_hm(t.toLocal())),
               if (ref.read(erdeksporProvider.notifier).refreshFailed) l10n.erdeksporOffline,
             ].join(' · '),
