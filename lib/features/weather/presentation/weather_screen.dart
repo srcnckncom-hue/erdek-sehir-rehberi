@@ -84,7 +84,7 @@ class _WeatherScreenState extends ConsumerState<WeatherScreen> {
                 key: const Key('open_rain_map_button'),
                 onPressed: () => openRainMap(context),
                 icon: AppIcon(AppIcons.weather('rain'), size: 18, color: p.primary),
-                label: Text(l10n.rainMapTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+                label: Text(l10n.rainMapShort, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
             ),
           ],

@@ -600,9 +600,9 @@
       }
     }
   },
-  "rainMapTitle": "Rain map",
-  "rainMapSubtitle": "Marmara · forecast model",
-  "rainMapLayer": "{layer, select, precipitation{Rain} clouds{Clouds} other{}}",
+  "rainMapTitle": "Cloud and rain map",
+  "rainMapSubtitle": "Satellite and forecast layers",
+  "rainMapLayer": "{layer, select, satellite{Satellite (live)} precipitation{Rain} clouds{Clouds} other{}}",
   "@rainMapLayer": {
     "placeholders": {
       "layer": {
@@ -613,5 +613,34 @@
   "rainMapNote": "This is not real-time radar; it is generated from a forecast model and updated about every 3 hours.",
   "rainMapAttribution": "Map layer: OpenWeather",
   "rainMapUnavailable": "The map can't be shown on this device.",
-  "openInWindy": "Open in Windy (radar)"
+  "openInWindy": "Open in Windy (radar)",
+  "forecastRefresh": "Refresh",
+  "forecastDetailUpdated": "Hourly · updated {time}",
+  "@forecastDetailUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "satelliteArea": "{area, select, mediterranean{Mediterranean} europe{Europe} other{}}",
+  "@satelliteArea": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "satelliteTakenAt": "Satellite image: {time}",
+  "@satelliteTakenAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "satelliteNote": "Meteosat infrared image: white areas are clouds. Refreshed about every 10 minutes to 1 hour; tap ↻ to reload. Pinch to zoom.",
+  "satelliteAttribution": "Satellite: EUMETSAT via MET Norway (CC BY 4.0)",
+  "satelliteError": "Couldn't load the satellite image.",
+  "rainMapShort": "Satellite & rain"
 }

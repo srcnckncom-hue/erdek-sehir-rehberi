@@ -1424,9 +1424,9 @@
       }
     }
   },
-  "rainMapTitle": "Yağış haritası",
-  "rainMapSubtitle": "Marmara · tahmin modeli",
-  "rainMapLayer": "{layer, select, precipitation{Yağış} clouds{Bulut} other{}}",
+  "rainMapTitle": "Bulut ve yağış haritası",
+  "rainMapSubtitle": "Uydu ve tahmin katmanları",
+  "rainMapLayer": "{layer, select, satellite{Uydu (canlı)} precipitation{Yağış} clouds{Bulut} other{}}",
   "@rainMapLayer": {
     "placeholders": {
       "layer": {
@@ -1437,5 +1437,34 @@
   "rainMapNote": "Gerçek zamanlı radar değildir; hava tahmin modelinden üretilir ve yaklaşık 3 saatte bir güncellenir.",
   "rainMapAttribution": "Harita katmanı: OpenWeather",
   "rainMapUnavailable": "Harita bu cihazda gösterilemiyor.",
-  "openInWindy": "Windy'de aç (radar)"
+  "openInWindy": "Windy'de aç (radar)",
+  "forecastRefresh": "Yenile",
+  "forecastDetailUpdated": "Saatlik · güncellendi {time}",
+  "@forecastDetailUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "satelliteArea": "{area, select, mediterranean{Akdeniz} europe{Avrupa} other{}}",
+  "@satelliteArea": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "satelliteTakenAt": "Uydu görüntüsü: {time}",
+  "@satelliteTakenAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "satelliteNote": "Meteosat kızılötesi görüntüsü: beyaz alanlar bulut. Yaklaşık 10 dakika–1 saatte bir yenilenir; yenilemek için ↻'ye dokunun. İki parmakla yakınlaştırabilirsiniz.",
+  "satelliteAttribution": "Uydu: EUMETSAT, MET Norway aracılığıyla (CC BY 4.0)",
+  "satelliteError": "Uydu görüntüsü alınamadı.",
+  "rainMapShort": "Uydu ve yağış"
 }

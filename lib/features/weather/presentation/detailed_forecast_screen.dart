@@ -35,12 +35,46 @@ class DetailedForecastScreen extends ConsumerStatefulWidget {
   /// En fazla kaç saat gösterilir.
   static const maxHours = 48;
 
+  /// Ekran açıkken bu aralıkla yenilenir. MET Norway koşulu gereği yeni istek
+  /// yalnızca önceki yanıtın süresi (Expires) dolduysa atılır; tahmin modeli
+  /// zaten yaklaşık saatte bir güncellenir.
+  static const autoRefresh = Duration(minutes: 10);
+
   @override
   ConsumerState<DetailedForecastScreen> createState() => _DetailedForecastScreenState();
 }
 
 class _DetailedForecastScreenState extends ConsumerState<DetailedForecastScreen> {
   WindUnit _unit = WindUnit.knots;
+  Timer? _timer;
+  bool _refreshing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(DetailedForecastScreen.autoRefresh, (_) => unawaited(_refresh()));
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    if (_refreshing || !mounted) return;
+    setState(() => _refreshing = true);
+    ref
+      ..invalidate(currentWeatherProvider)
+      ..invalidate(seaDataProvider);
+    try {
+      await ref.read(currentWeatherProvider.future);
+    } catch (_) {
+      // Hata ekranda gösterilir; eski veri kalır.
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,9 +89,19 @@ class _DetailedForecastScreenState extends ConsumerState<DetailedForecastScreen>
     final children = <Widget>[
       PageHeader(
         title: l10n.forecastDetailTitle,
-        subtitle: l10n.forecastDetailSubtitle,
+        subtitle: value?.fetchedAt == null
+            ? l10n.forecastDetailSubtitle
+            : l10n.forecastDetailUpdated(_hm(value!.fetchedAt!)),
         onBack: () => Navigator.of(context).maybePop(),
         backLabel: l10n.back,
+        trailing: IconButton(
+          key: const Key('forecast_refresh'),
+          tooltip: l10n.forecastRefresh,
+          onPressed: _refreshing ? null : () => unawaited(_refresh()),
+          icon: _refreshing
+              ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : AppIcon(AppIcons.refresh, size: 22, color: p.primary),
+        ),
       ),
       SegmentedPills<WindUnit>(
         key: const Key('wind_unit'),
@@ -158,16 +202,7 @@ class _DetailedForecastScreenState extends ConsumerState<DetailedForecastScreen>
 
     return Scaffold(
       body: RefreshIndicator(
-        onRefresh: () async {
-          ref
-            ..invalidate(currentWeatherProvider)
-            ..invalidate(seaDataProvider);
-          try {
-            await ref.read(currentWeatherProvider.future);
-          } catch (_) {
-            // Hata ekranda gösterilir.
-          }
-        },
+        onRefresh: _refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.xxl),
@@ -175,6 +210,12 @@ class _DetailedForecastScreenState extends ConsumerState<DetailedForecastScreen>
         ),
       ),
     );
+  }
+
+  /// "HH:mm" (Erdek saati, UTC+3).
+  static String _hm(DateTime t) {
+    final l = t.toUtc().add(const Duration(hours: 3));
+    return '${l.hour.toString().padLeft(2, '0')}:${l.minute.toString().padLeft(2, '0')}';
   }
 
   /// Windy'de Erdek (radar katmanı). Tarayıcıda açılır; uygulamaya gömülmez.

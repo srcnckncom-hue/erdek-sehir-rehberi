@@ -83,13 +83,30 @@ void main() {
     expect(find.text('18'), findsWidgets); // 5 m/s = 18 km/s
   });
 
-  testWidgets('yağış haritası: yerel harita yoksa bilgi gösterir', (tester) async {
-    await tester.pumpWidget(testApp(const RainMapScreen(apiKey: 'x', nativeMap: false)));
+  testWidgets('bulut/yağış haritası: uydu sekmesi, harita yoksa bilgi', (tester) async {
+    await tester.pumpWidget(
+      testApp(const RainMapScreen(apiKey: 'x', nativeMap: false, loadSatellite: false)),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('Yağış haritası'), findsOneWidget);
+    expect(find.text('Bulut ve yağış haritası'), findsOneWidget);
+    expect(find.byKey(const Key('satellite_area')), findsOneWidget);
+    expect(find.byKey(const Key('satellite_refresh')), findsOneWidget);
+
+    await tester.tap(find.text('Yağış'));
+    await tester.pumpAndSettle();
     expect(find.text('Harita bu cihazda gösterilemiyor.'), findsOneWidget);
-    await tester.tap(find.text('Bulut'));
-    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('satellite_area')), findsNothing);
     expect(rainTileUrl(RainLayer.clouds, 'k'), contains('clouds_new'));
+    expect(satelliteUrl(SatelliteArea.europe), contains('area=europe&type=infrared'));
+  });
+
+  testWidgets('detaylı tahmin: yenile düğmesi', (tester) async {
+    await tester.pumpWidget(testApp(const DetailedForecastScreen()));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('forecast_refresh')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('forecast_refresh')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('forecast_table')), findsOneWidget);
   });
 }
