@@ -9,6 +9,9 @@ kaynak gösterilmesi şart). Hesap bilgileri GitHub secrets'ta:
     (500 m çözünürlük), günlük ortalama, yüzey katmanı.
   * Dalga yüksekliği: Copernicus küresel dalga modeli (1/12°), 3 saatlik;
     Erdek günü (UTC+3) içindeki en yüksek ve ortalama belirgin dalga yüksekliği.
+  * Saatlik (3 saatte bir) seri `hours`: dalga yüksekliği, geldiği yön, tepe
+    periyodu (aynı dalga modeli) + ani rüzgâr (OpenWeather 5 gün/3 saat tahmini;
+    OPENWEATHER_API_KEY yoksa atlanır). "Detaylı tahmin" ekranı bunu kullanır.
 
 Kullanım:
   python3 scripts/fetch_sea.py            # data/sea.json yazar
@@ -31,6 +34,10 @@ TEMP_DATASET = "cmems_mod_blk_phy-tem_anfc_mrm-500m_P1D-m"
 TEMP_VAR = "thetao"
 WAVE_DATASET = "cmems_mod_glo_wav_anfc_0.083deg_PT3H-i"
 WAVE_VAR = "VHM0"
+WAVE_DIR_VAR = "VMDR"  # ortalama dalga yönü (geldiği yön, derece)
+WAVE_PERIOD_VAR = "VTPK"  # tepe periyodu (s)
+OWM_URL = "https://api.openweathermap.org/data/2.5/forecast"
+HOURS_DAYS = 5
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "sea.json")
 SOURCE = "E.U. Copernicus Marine Service Information"
@@ -84,6 +91,39 @@ def fetch(var: str, dataset: str, start: dt.datetime, end: dt.datetime, box: flo
     return nearest_series(ds, var, box)
 
 
+def to_local_iso(t) -> str:
+    import numpy as np
+
+    ts = (t - np.datetime64("1970-01-01T00:00:00")) / np.timedelta64(1, "s")
+    return dt.datetime.fromtimestamp(float(ts), tz=dt.timezone.utc).astimezone(TZ).replace(microsecond=0).isoformat()
+
+
+def fetch_gusts() -> dict[str, dict]:
+    """OpenWeather 5 gün / 3 saat tahmini → {yerel ISO saat: {gustMs, windMs}}."""
+    import urllib.parse
+    import urllib.request
+
+    key = os.environ.get("OPENWEATHER_API_KEY", "").strip()
+    if not key:
+        print("UYARI OPENWEATHER_API_KEY yok; ani rüzgâr atlandı", file=sys.stderr)
+        return {}
+    query = urllib.parse.urlencode({"lat": TARGET_LAT, "lon": TARGET_LON, "units": "metric", "appid": key})
+    with urllib.request.urlopen(f"{OWM_URL}?{query}", timeout=30) as res:
+        body = json.loads(res.read().decode("utf-8"))
+    out: dict[str, dict] = {}
+    for item in body.get("list", []):
+        wind = item.get("wind") or {}
+        when = dt.datetime.fromtimestamp(int(item["dt"]), tz=dt.timezone.utc).astimezone(TZ).isoformat()
+        row = {}
+        if isinstance(wind.get("gust"), (int, float)):
+            row["gustMs"] = round(float(wind["gust"]), 1)
+        if isinstance(wind.get("speed"), (int, float)):
+            row["windMs"] = round(float(wind["speed"]), 1)
+        if row:
+            out[when] = row
+    return out
+
+
 def build(today: dt.date) -> dict:
     import numpy as np
 
@@ -117,6 +157,28 @@ def build(today: dt.date) -> dict:
     except Exception as e:  # noqa: BLE001
         errors.append(f"dalga: {e}")
 
+    # 3 saatlik seri (Detaylı tahmin ekranı)
+    hours: dict[str, dict] = {}
+    for var, key, digits, box in (
+        (WAVE_VAR, "waveHeightM", 1, 0.35),
+        (WAVE_DIR_VAR, "waveFromDeg", 0, 0.35),
+        (WAVE_PERIOD_VAR, "wavePeriodS", 1, 0.35),
+    ):
+        try:
+            times, values = fetch(var, WAVE_DATASET, start, end, box=box, depth=False)
+            for t, v in zip(times, values):
+                if np.isnan(v):
+                    continue
+                value = round(float(v), digits)
+                hours.setdefault(to_local_iso(t), {})[key] = int(value) % 360 if key == "waveFromDeg" else value
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{var}: {e}")
+    try:
+        for when, row in fetch_gusts().items():
+            hours.setdefault(when, {}).update(row)
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"ani rüzgâr: {e}")
+
     if not days:
         raise RuntimeError("Hiç veri alınamadı: " + "; ".join(errors))
     for e in errors:
@@ -124,12 +186,14 @@ def build(today: dt.date) -> dict:
 
     first = today.isoformat()
     rows = [{"date": k, **v} for k, v in sorted(days.items()) if k >= first][:7]
+    last = (today + dt.timedelta(days=HOURS_DAYS)).isoformat()
+    hour_rows = [{"time": k, **v} for k, v in sorted(hours.items()) if first <= k[:10] < last][:48]
     return {
         "schemaVersion": 1,
         "isSample": False,
         "updatedAt": dt.datetime.now(TZ).replace(microsecond=0).isoformat(),
         "source": SOURCE,
-        "data": {"location": "Erdek Körfezi", "days": rows},
+        "data": {"location": "Erdek Körfezi", "days": rows, "hours": hour_rows},
     }
 
 
@@ -145,7 +209,7 @@ def main() -> int:
         return 0
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(text)
-    print(f"{len(doc['data']['days'])} gün yazıldı → data/sea.json")
+    print(f"{len(doc['data']['days'])} gün, {len(doc['data']['hours'])} saat yazıldı → data/sea.json")
     return 0
 
 

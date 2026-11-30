@@ -12,6 +12,7 @@ class CurrentWeather {
     this.maxTemperatureC,
     this.daily = const [],
     this.hourly = const [],
+    this.timeline = const [],
   });
 
   /// MET Norway compact yanıtının ilk zaman dilimini okur.
@@ -52,6 +53,12 @@ class CurrentWeather {
         for (final entry in timeseries.take(25))
           HourlyWeather.fromMetEntry(entry as Map<String, dynamic>),
       ],
+      timeline: [
+        // Detaylı tahmin: saatlik adımlı kısım (MET'te ~2,5 gün), en fazla 72 saat.
+        for (final entry in timeseries.take(72))
+          if (((entry as Map<String, dynamic>)['data'] as Map<String, dynamic>)['next_1_hours'] != null)
+            HourlyWeather.fromMetEntry(entry),
+      ],
     );
   }
 
@@ -80,6 +87,9 @@ class CurrentWeather {
 
   /// Önümüzdeki ~24 saat (saatlik).
   final List<HourlyWeather> hourly;
+
+  /// Detaylı tahmin ekranı için saatlik seri (yalnızca 1 saatlik adımlar).
+  final List<HourlyWeather> timeline;
 
   int? get windGustKmh => windGustMs == null ? null : (windGustMs! * 3.6).round();
 
@@ -276,12 +286,18 @@ class HourlyWeather {
     this.windGustMs,
     this.windFromDegrees,
     this.symbolCode,
+    this.precipitationMm,
+    this.pressureHpa,
+    this.cloudPercent,
+    this.humidityPercent,
   });
 
   factory HourlyWeather.fromMetEntry(Map<String, dynamic> entry) {
     final data = entry['data'] as Map<String, dynamic>;
     final d = (data['instant'] as Map<String, dynamic>)['details'] as Map<String, dynamic>;
     final next = (data['next_1_hours'] ?? data['next_6_hours']) as Map<String, dynamic>?;
+    final precipitation = ((data['next_1_hours'] as Map<String, dynamic>?)?['details']
+        as Map<String, dynamic>?)?['precipitation_amount'] as num?;
     return HourlyWeather(
       time: DateTime.parse(entry['time'] as String),
       temperatureC: (d['air_temperature'] as num?)?.toDouble(),
@@ -289,6 +305,10 @@ class HourlyWeather {
       windGustMs: (d['wind_speed_of_gust'] as num?)?.toDouble(),
       windFromDegrees: (d['wind_from_direction'] as num?)?.toDouble(),
       symbolCode: (next?['summary'] as Map<String, dynamic>?)?['symbol_code'] as String?,
+      precipitationMm: precipitation?.toDouble(),
+      pressureHpa: (d['air_pressure_at_sea_level'] as num?)?.toDouble(),
+      cloudPercent: (d['cloud_area_fraction'] as num?)?.toDouble(),
+      humidityPercent: (d['relative_humidity'] as num?)?.toDouble(),
     );
   }
 
@@ -299,6 +319,12 @@ class HourlyWeather {
   final double? windGustMs;
   final double? windFromDegrees;
   final String? symbolCode;
+
+  /// Önümüzdeki 1 saatteki yağış (mm); yalnızca saatlik adımlarda.
+  final double? precipitationMm;
+  final double? pressureHpa;
+  final double? cloudPercent;
+  final double? humidityPercent;
 
   /// Erdek saati (UTC+3).
   DateTime get erdekTime => time.toUtc().add(const Duration(hours: 3));

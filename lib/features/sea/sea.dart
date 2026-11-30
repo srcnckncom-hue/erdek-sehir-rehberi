@@ -34,9 +34,45 @@ class SeaDay {
   }
 }
 
+/// 3 saatlik deniz/rüzgâr satırı (Detaylı tahmin ekranı).
+/// Dalga: Copernicus küresel dalga modeli. Ani rüzgâr: OpenWeather.
+class SeaHour {
+  const SeaHour({
+    required this.time,
+    this.waveHeightM,
+    this.waveFromDeg,
+    this.wavePeriodS,
+    this.gustMs,
+    this.windMs,
+  });
+
+  factory SeaHour.fromJson(Map<String, dynamic> json) => SeaHour(
+        time: DateTime.parse(json['time'] as String).toUtc(),
+        waveHeightM: (json['waveHeightM'] as num?)?.toDouble(),
+        waveFromDeg: (json['waveFromDeg'] as num?)?.toDouble(),
+        wavePeriodS: (json['wavePeriodS'] as num?)?.toDouble(),
+        gustMs: (json['gustMs'] as num?)?.toDouble(),
+        windMs: (json['windMs'] as num?)?.toDouble(),
+      );
+
+  /// UTC.
+  final DateTime time;
+  final double? waveHeightM;
+
+  /// Dalganın GELDİĞİ yön (derece, 0 = kuzey).
+  final double? waveFromDeg;
+
+  /// Tepe periyodu (saniye).
+  final double? wavePeriodS;
+
+  /// Ani rüzgâr (hamle) ve ortalama rüzgâr, m/s.
+  final double? gustMs;
+  final double? windMs;
+}
+
 /// Copernicus Marine'den günlük çekilen veri (data/sea.json, GitHub Pages).
 class SeaData {
-  const SeaData({required this.location, required this.days});
+  const SeaData({required this.location, required this.days, this.hours = const []});
 
   factory SeaData.fromJson(Map<String, dynamic> json) => SeaData(
         location: json['location'] as String? ?? 'Erdek',
@@ -44,10 +80,39 @@ class SeaData {
           for (final d in json['days'] as List<dynamic>? ?? const [])
             SeaDay.fromJson(d as Map<String, dynamic>),
         ]..sort((a, b) => a.date.compareTo(b.date)),
+        hours: [
+          for (final h in json['hours'] as List<dynamic>? ?? const [])
+            SeaHour.fromJson(h as Map<String, dynamic>),
+        ]..sort((a, b) => a.time.compareTo(b.time)),
       );
 
   final String location;
   final List<SeaDay> days;
+
+  /// 3 saatlik seri (boş olabilir: eski dosya ya da veri alınamadı).
+  final List<SeaHour> hours;
+
+  /// [utc] anına en yakın 3 saatlik satır (en fazla 90 dk uzaklıkta), yoksa null.
+  SeaHour? hourNear(DateTime utc) {
+    SeaHour? best;
+    var bestGap = const Duration(minutes: 91);
+    for (final h in hours) {
+      final gap = h.time.difference(utc).abs();
+      if (gap < bestGap) {
+        best = h;
+        bestGap = gap;
+      }
+    }
+    return best;
+  }
+
+  /// [date] gününün deniz sıcaklığı (günlük ortalama).
+  double? waterTempOn(CalendarDate date) {
+    for (final d in days) {
+      if (d.date == date) return d.waterTempC;
+    }
+    return null;
+  }
 
   /// [today] ve sonrası (eski günler gösterilmez).
   List<SeaDay> from(CalendarDate today) => [for (final d in days) if (!d.date.isBefore(today)) d];

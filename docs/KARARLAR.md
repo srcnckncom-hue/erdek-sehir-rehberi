@@ -291,3 +291,13 @@
 - TestFlight derlemesi artık CODEMAGIC'te (GitHub Actions dakikası yok): codemagic.yaml → workflow "iOS TestFlight" (mac_mini_m2, Flutter 3.50.0, Xcode latest, env grubu erdek_ios: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, MATCH_PASSWORD, MATCH_GIT_URL, SUPABASE_URL, SUPABASE_ANON_KEY). Aynı Fastfile beta lane (match readonly) kullanılır. .github/workflows/ios-release.yml duruyor ama kullanılmıyor.
 - App Store metinleri, App Privacy cevapları, inceleme notu ve kontrol listesi: docs/APPSTORE.md.
 - Açık konular: Eczacı Odası ve ASKF'den yazılı izin (öneri); fotoğrafların ve "Atatürk ve Erdek" metninin kullanım hakkı; hero fotoğrafı.
+
+## r41 — Detaylı tahmin + yağış haritası (1.1 için, 30.11.2026)
+
+- Kullanıcı isteği: Windy benzeri saatlik tablo + anlık yağmur bulutları.
+- Lisans araştırması: Windy gömme (iframe) ticari uygulamada YASAK → yalnızca "Windy'de aç" (tarayıcı). RainViewer ücretsiz API yalnızca kişisel/eğitim + 2026'dan itibaren zoom ≤7 → KULLANILMAZ. MET Norway'de ani rüzgâr Türkiye için YOK (yalnız Nordik bölge). Gerçek radar ücretli (Foreca, meteoblue, OpenWeather Professional) — ileride karar.
+- Seçilen: OpenWeather ücretsiz plan. Anahtar `OPENWEATHER_API_KEY`: GitHub Secrets (sea-sync, ani rüzgâr) + Codemagic erdek_ios (uygulama, harita kareleri). Repoya girmez; config/env.json'a make_env.sh yazar.
+- Veri: scripts/fetch_sea.py artık `data.hours` (3 saatlik, ≤48): waveHeightM (VHM0), waveFromDeg (VMDR), wavePeriodS (VTPK) + OpenWeather 5 gün/3 saat `gustMs`/`windMs`. sea-sync günde 2 kez (07:23, 19:23). Şema güncellendi.
+- Uygulama: HourlyWeather'a yağış/basınç/bulut/nem; CurrentWeather.timeline (MET saatlik adımlar, ≤72). DetailedForecastScreen (lib/features/weather/presentation/detailed_forecast_screen.dart): sabit başlık sütunu + yatay kayan 48 saat; satırlar: gün, saat, hava, rüzgâr yönü/hızı/ani (knot · km/s · bofor; renk knot eşikleri), bulut, yağış, basınç, sıcaklık, nem, deniz sıcaklığı, dalga boy/yön/periyot, güneş doğuş/batış (Diyanet güneş/akşam); altta ay evresi (moon.dart, cihazda hesap), yağış haritası, Windy bağlantısı, atıflar. Gelgit yok (Marmara'da anlamsız).
+- RainMapScreen: yerel harita (iOS MapKit MKTileOverlay / Android osmdroid TilesOverlay; `tileUrl`, `spanDeg` parametreleri + `setTileUrl` kanalı) + OpenWeather precipitation_new / clouds_new. "Gerçek zamanlı radar değildir, ~3 saatte bir" notu ve "Harita katmanı: OpenWeather" atfı zorunlu.
+- Hava sayfasında üstte "Saatlik detay" ve "Yağış haritası" düğmeleri. Gizlilik politikasına OpenWeather eklendi.

@@ -4,7 +4,8 @@
 # Gerekenler (Codemagic → App settings → Environment variables, grup adı: erdek_ios,
 # hepsi "Secure" işaretli). Değerler GitHub Secrets'takilerle AYNI:
 #   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (p8 dosyasının tamamı),
-#   MATCH_PASSWORD, MATCH_GIT_URL, SUPABASE_URL, SUPABASE_ANON_KEY
+#   MATCH_PASSWORD, MATCH_GIT_URL, SUPABASE_URL, SUPABASE_ANON_KEY,
+#   OPENWEATHER_API_KEY (yağış haritası; yoksa harita gizlenir)
 #
 # İmzalama GitHub'dakiyle aynı: fastlane match (sertifikalar erdek-certificates reposunda).
 workflows:

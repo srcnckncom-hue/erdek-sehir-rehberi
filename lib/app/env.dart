@@ -24,5 +24,9 @@ abstract final class Env {
   /// User-Agent zorunlu tutuyor (kullanım koşulları).
   static const weatherUserAgent = String.fromEnvironment('WEATHER_USER_AGENT');
 
+  /// OpenWeather (yağış/bulut harita katmanları). Boşsa harita gösterilmez.
+  /// Ücretsiz plan; anahtar uygulamada bulunur ama repoya GİRMEZ.
+  static const openWeatherApiKey = String.fromEnvironment('OPENWEATHER_API_KEY');
+
   static bool get isProd => appEnv == 'prod';
 }

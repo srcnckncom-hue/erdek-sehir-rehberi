@@ -255,13 +255,16 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
     let params = args as? [String: Any]
     let lat = params?["centerLat"] as? Double ?? 40.3955
     let lng = params?["centerLng"] as? Double ?? 27.7930
+    let span = params?["spanDeg"] as? Double ?? 0.12
     map.setRegion(
       MKCoordinateRegion(
         center: CLLocationCoordinate2D(latitude: lat, longitude: lng),
-        span: MKCoordinateSpan(latitudeDelta: 0.12, longitudeDelta: 0.12)
+        span: MKCoordinateSpan(latitudeDelta: span, longitudeDelta: span)
       ),
       animated: false
     )
+    // Hava katmanı (ör. OpenWeather yağış kareleri): {z}/{x}/{y} şablonlu adres.
+    setTileUrl(params?["tileUrl"] as? String)
     let status = CLLocationManager().authorizationStatus
     map.showsUserLocation = status == .authorizedWhenInUse || status == .authorizedAlways
     setPins(params?["pins"] as? [[String: Any]] ?? [])
@@ -276,6 +279,9 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
       if call.method == "setPins" {
         self.setPins(call.arguments as? [[String: Any]] ?? [])
         result(nil)
+      } else if call.method == "setTileUrl" {
+        self.setTileUrl(call.arguments as? String)
+        result(nil)
       } else {
         result(FlutterMethodNotImplemented)
       }
@@ -284,6 +290,22 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
 
   func view() -> UIView { map }
 
+  private var tileOverlay: MKTileOverlay?
+
+  /// Hava katmanını değiştirir; nil/boş ise kaldırır.
+  private func setTileUrl(_ template: String?) {
+    if let old = tileOverlay {
+      map.removeOverlay(old)
+      tileOverlay = nil
+    }
+    guard let template, !template.isEmpty else { return }
+    let overlay = MKTileOverlay(urlTemplate: template)
+    overlay.canReplaceMapContent = false
+    overlay.maximumZ = 12
+    map.addOverlay(overlay, level: .aboveLabels)
+    tileOverlay = overlay
+  }
+
   /// İğneler ve rota çizgisi ekrana sığsın.
   private func fitAll() {
     var rect = MKMapRect.null
@@ -291,12 +313,17 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
       let point = MKMapPoint(annotation.coordinate)
       rect = rect.union(MKMapRect(x: point.x, y: point.y, width: 1, height: 1))
     }
-    for overlay in map.overlays { rect = rect.union(overlay.boundingMapRect) }
+    for overlay in map.overlays where !(overlay is MKTileOverlay) { rect = rect.union(overlay.boundingMapRect) }
     guard !rect.isNull else { return }
     map.setVisibleMapRect(rect, edgePadding: UIEdgeInsets(top: 48, left: 48, bottom: 48, right: 48), animated: false)
   }
 
   func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+    if let tiles = overlay as? MKTileOverlay {
+      let renderer = MKTileOverlayRenderer(tileOverlay: tiles)
+      renderer.alpha = 0.8
+      return renderer
+    }
     guard let line = overlay as? MKPolyline else { return MKOverlayRenderer(overlay: overlay) }
     let renderer = MKPolylineRenderer(polyline: line)
     renderer.strokeColor = UIColor(red: 0.15, green: 0.56, blue: 0.77, alpha: 0.9)

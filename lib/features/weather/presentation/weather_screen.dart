@@ -15,6 +15,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../sea/sea.dart';
 import '../data/weather_repository.dart';
 import '../domain/weather.dart';
+import 'detailed_forecast_screen.dart';
+import 'rain_map_screen.dart';
 
 enum WeatherTab { weather, sea, wind }
 
@@ -62,6 +64,31 @@ class _WeatherScreenState extends ConsumerState<WeatherScreen> {
         ],
         selected: _tab,
         onSelected: (tab) => setState(() => _tab = tab),
+      ),
+      const SizedBox(height: AppSpacing.md),
+      Padding(
+        padding: AppSpacing.pagePadding,
+        child: Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const Key('open_detailed_forecast'),
+                onPressed: () => openDetailedForecast(context),
+                icon: AppIcon(AppIcons.weather('partlycloudy_day'), size: 18, color: p.primary),
+                label: Text(l10n.forecastDetailOpen, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.gap),
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const Key('open_rain_map_button'),
+                onPressed: () => openRainMap(context),
+                icon: AppIcon(AppIcons.weather('rain'), size: 18, color: p.primary),
+                label: Text(l10n.rainMapTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+            ),
+          ],
+        ),
       ),
       const SizedBox(height: AppSpacing.lg),
     ];

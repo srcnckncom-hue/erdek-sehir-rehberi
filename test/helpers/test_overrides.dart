@@ -69,6 +69,21 @@ final testWeather = DataResult<CurrentWeather>(
         maxWindSpeedMs: 6,
       ),
     ],
+    // Detaylı tahmin: 21.11 12:00 UTC'den itibaren 30 saat.
+    timeline: [
+      for (var i = 0; i < 30; i++)
+        HourlyWeather(
+          time: DateTime.utc(2026, 11, 21, 12).add(Duration(hours: i)),
+          temperatureC: 15 - i * 0.2,
+          windSpeedMs: 5,
+          windFromDegrees: 45,
+          symbolCode: i.isEven ? 'rain' : 'cloudy',
+          precipitationMm: i.isEven ? 0.4 : 0,
+          pressureHpa: 1018,
+          cloudPercent: 90,
+          humidityPercent: 80,
+        ),
+    ],
   ),
   origin: DataOrigin.network,
   isSample: false,

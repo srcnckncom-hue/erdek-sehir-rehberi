@@ -1364,5 +1364,78 @@
         "type": "int"
       }
     }
-  }
+  },
+  "forecastDetailTitle": "Detaylı tahmin",
+  "forecastDetailSubtitle": "Saatlik · Erdek",
+  "forecastDetailOpen": "Saatlik detay",
+  "forecastDetailEmpty": "Saatlik tahmin şu an yok.",
+  "forecastDetailNote": "Ani rüzgâr ve dalga 3 saatte bir hesaplanır; aradaki saatlerde en yakın değer gösterilir. Tahminler değişebilir; denize açılmadan önce resmî uyarıları takip edin.",
+  "forecastDetailAttribution": "Hava: MET Norway (CC BY 4.0) · Deniz: E.U. Copernicus Marine Service Information · Ani rüzgâr: OpenWeather",
+  "forecastRowHour": "Saat",
+  "forecastRowWeather": "Hava",
+  "forecastRowWindDir": "Rüzgâr yönü",
+  "forecastRowWind": "Rüzgâr, {unit}",
+  "@forecastRowWind": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "forecastRowGust": "Ani rüzgâr, {unit}",
+  "@forecastRowGust": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "forecastRowCloud": "Bulut, %",
+  "forecastRowRain": "Yağış, mm",
+  "forecastRowPressure": "Basınç, hPa",
+  "forecastRowTemp": "Sıcaklık",
+  "forecastRowHumidity": "Nem, %",
+  "forecastRowSeaTemp": "Deniz sıcaklığı",
+  "forecastRowWave": "Dalga, m",
+  "forecastRowWaveDir": "Dalga yönü",
+  "forecastRowWavePeriod": "Dalga periyodu, sn",
+  "forecastRowSun": "Güneş",
+  "windUnitName": "{unit, select, knots{knot} kmh{km/s} beaufort{bofor} other{}}",
+  "@windUnitName": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "moonPhaseName": "{phase, select, new{Yeni ay} waxingCrescent{Büyüyen hilal} firstQuarter{İlk dördün} waxingGibbous{Büyüyen ay} full{Dolunay} waningGibbous{Küçülen ay} lastQuarter{Son dördün} waningCrescent{Küçülen hilal} other{Ay}}",
+  "@moonPhaseName": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
+  "moonIllumination": "Ay · %{percent} aydınlık",
+  "@moonIllumination": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "rainMapTitle": "Yağış haritası",
+  "rainMapSubtitle": "Marmara · tahmin modeli",
+  "rainMapLayer": "{layer, select, precipitation{Yağış} clouds{Bulut} other{}}",
+  "@rainMapLayer": {
+    "placeholders": {
+      "layer": {
+        "type": "String"
+      }
+    }
+  },
+  "rainMapNote": "Gerçek zamanlı radar değildir; hava tahmin modelinden üretilir ve yaklaşık 3 saatte bir güncellenir.",
+  "rainMapAttribution": "Harita katmanı: OpenWeather",
+  "rainMapUnavailable": "Harita bu cihazda gösterilemiyor.",
+  "openInWindy": "Windy'de aç (radar)"
 }

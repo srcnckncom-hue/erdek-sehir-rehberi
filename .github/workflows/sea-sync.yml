@@ -10,6 +10,7 @@ name: sea-sync
 on:
   schedule:
     - cron: '23 4 * * *' # Her gün 07:23 (TSİ)
+    - cron: '23 16 * * *' # Her gün 19:23 (TSİ) — ani rüzgâr tahmini tazelensin
   workflow_dispatch:
 
 permissions:
@@ -37,6 +38,7 @@ jobs:
         env:
           COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_SERVICE_USERNAME }}
           COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_SERVICE_PASSWORD }}
+          OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
         run: python3 scripts/fetch_sea.py
 
       - name: Veri doğrulama

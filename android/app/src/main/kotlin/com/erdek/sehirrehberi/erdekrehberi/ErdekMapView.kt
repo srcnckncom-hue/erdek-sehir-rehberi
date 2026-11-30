@@ -15,14 +15,18 @@ import io.flutter.plugin.common.StandardMessageCodec
 import io.flutter.plugin.platform.PlatformView
 import io.flutter.plugin.platform.PlatformViewFactory
 import org.osmdroid.config.Configuration
+import org.osmdroid.tileprovider.MapTileProviderBasic
+import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
+import org.osmdroid.util.MapTileIndex
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
+import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 
@@ -41,6 +45,7 @@ class ErdekMapView(context: Context, viewId: Int, params: Map<*, *>?, messenger:
     private val channel = MethodChannel(messenger, "erdek/map_$viewId")
     private val markers = mutableListOf<Marker>()
     private var line: Polyline? = null
+    private var weatherTiles: TilesOverlay? = null
     private val density = context.resources.displayMetrics.density
 
     init {
@@ -58,7 +63,8 @@ class ErdekMapView(context: Context, viewId: Int, params: Map<*, *>?, messenger:
         }
         val lat = (params?.get("centerLat") as? Number)?.toDouble() ?: 40.3955
         val lng = (params?.get("centerLng") as? Number)?.toDouble() ?: 27.7930
-        map.controller.setZoom(13.0)
+        val span = (params?.get("spanDeg") as? Number)?.toDouble()
+        map.controller.setZoom(if (span != null && span > 0) Math.log(360.0 / span) / Math.log(2.0) else 13.0)
         map.controller.setCenter(GeoPoint(lat, lng))
         map.overlays.add(CopyrightOverlay(context))
 
@@ -85,11 +91,15 @@ class ErdekMapView(context: Context, viewId: Int, params: Map<*, *>?, messenger:
             }
         }
         setPins(params?.get("pins") as? List<*> ?: emptyList<Any>())
+        setTileUrl(params?.get("tileUrl") as? String)
         if (params?.get("fit") == true) map.addOnFirstLayoutListener { _, _, _, _, _ -> fitAll() }
 
         channel.setMethodCallHandler { call, result ->
             if (call.method == "setPins") {
                 setPins(call.arguments as? List<*> ?: emptyList<Any>())
+                result.success(null)
+            } else if (call.method == "setTileUrl") {
+                setTileUrl(call.arguments as? String)
                 result.success(null)
             } else {
                 result.notImplemented()
@@ -98,6 +108,30 @@ class ErdekMapView(context: Context, viewId: Int, params: Map<*, *>?, messenger:
     }
 
     override fun getView(): View = map
+
+    /** Hava katmanı ({z}/{x}/{y} şablonlu adres); null/boş ise kaldırır. */
+    private fun setTileUrl(template: String?) {
+        weatherTiles?.let {
+            map.overlays.remove(it)
+            it.onDetach(map)
+        }
+        weatherTiles = null
+        if (!template.isNullOrEmpty()) {
+            val source = object : OnlineTileSourceBase("erdek-weather", 1, 12, 256, ".png", arrayOf("")) {
+                override fun getTileURLString(index: Long): String = template
+                    .replace("{z}", MapTileIndex.getZoom(index).toString())
+                    .replace("{x}", MapTileIndex.getX(index).toString())
+                    .replace("{y}", MapTileIndex.getY(index).toString())
+            }
+            val overlay = TilesOverlay(MapTileProviderBasic(map.context, source), map.context).apply {
+                loadingBackgroundColor = Color.TRANSPARENT
+                loadingLineColor = Color.TRANSPARENT
+            }
+            map.overlays.add(0, overlay)
+            weatherTiles = overlay
+        }
+        map.invalidate()
+    }
 
     override fun dispose() {
         channel.setMethodCallHandler(null)

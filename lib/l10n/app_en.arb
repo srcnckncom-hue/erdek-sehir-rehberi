@@ -540,5 +540,78 @@
   "erdeksporFormWon": "W",
   "erdeksporFormDrawn": "D",
   "erdeksporFormLost": "L",
-  "routeStops": "Stops ({count})"
+  "routeStops": "Stops ({count})",
+  "forecastDetailTitle": "Detailed forecast",
+  "forecastDetailSubtitle": "Hourly · Erdek",
+  "forecastDetailOpen": "Hourly details",
+  "forecastDetailEmpty": "No hourly forecast right now.",
+  "forecastDetailNote": "Gusts and waves are calculated every 3 hours; the nearest value is shown in between. Forecasts can change; follow official warnings before going out to sea.",
+  "forecastDetailAttribution": "Weather: MET Norway (CC BY 4.0) · Sea: E.U. Copernicus Marine Service Information · Gusts: OpenWeather",
+  "forecastRowHour": "Hour",
+  "forecastRowWeather": "Weather",
+  "forecastRowWindDir": "Wind direction",
+  "forecastRowWind": "Wind, {unit}",
+  "@forecastRowWind": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "forecastRowGust": "Gusts, {unit}",
+  "@forecastRowGust": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "forecastRowCloud": "Clouds, %",
+  "forecastRowRain": "Rain, mm",
+  "forecastRowPressure": "Pressure, hPa",
+  "forecastRowTemp": "Temperature",
+  "forecastRowHumidity": "Humidity, %",
+  "forecastRowSeaTemp": "Sea temperature",
+  "forecastRowWave": "Waves, m",
+  "forecastRowWaveDir": "Wave direction",
+  "forecastRowWavePeriod": "Wave period, s",
+  "forecastRowSun": "Sun",
+  "windUnitName": "{unit, select, knots{kts} kmh{km/h} beaufort{Bft} other{}}",
+  "@windUnitName": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "moonPhaseName": "{phase, select, new{New moon} waxingCrescent{Waxing crescent} firstQuarter{First quarter} waxingGibbous{Waxing gibbous} full{Full moon} waningGibbous{Waning gibbous} lastQuarter{Last quarter} waningCrescent{Waning crescent} other{Moon}}",
+  "@moonPhaseName": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
+  "moonIllumination": "Moon · {percent}% illuminated",
+  "@moonIllumination": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "rainMapTitle": "Rain map",
+  "rainMapSubtitle": "Marmara · forecast model",
+  "rainMapLayer": "{layer, select, precipitation{Rain} clouds{Clouds} other{}}",
+  "@rainMapLayer": {
+    "placeholders": {
+      "layer": {
+        "type": "String"
+      }
+    }
+  },
+  "rainMapNote": "This is not real-time radar; it is generated from a forecast model and updated about every 3 hours.",
+  "rainMapAttribution": "Map layer: OpenWeather",
+  "rainMapUnavailable": "The map can't be shown on this device.",
+  "openInWindy": "Open in Windy (radar)"
 }
