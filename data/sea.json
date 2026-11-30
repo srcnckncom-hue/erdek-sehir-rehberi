@@ -1,51 +1,51 @@
 {
   "schemaVersion": 1,
   "isSample": false,
-  "updatedAt": "2026-11-29T08:25:53+03:00",
+  "updatedAt": "2026-11-30T08:38:30+03:00",
   "source": "E.U. Copernicus Marine Service Information",
   "data": {
     "location": "Erdek Körfezi",
     "days": [
       {
-        "date": "2026-11-29",
-        "waterTempC": 16.2,
-        "waveHeightM": 1.2,
-        "waveMaxM": 1.5
-      },
-      {
         "date": "2026-11-30",
-        "waterTempC": 15.9,
+        "waterTempC": 15.1,
         "waveHeightM": 1.5,
         "waveMaxM": 1.5
       },
       {
         "date": "2026-12-01",
-        "waterTempC": 13.9,
+        "waterTempC": 13.6,
         "waveHeightM": 1.3,
-        "waveMaxM": 1.3
+        "waveMaxM": 1.4
       },
       {
         "date": "2026-12-02",
-        "waterTempC": 13.3,
-        "waveHeightM": 1.2,
-        "waveMaxM": 1.3
+        "waterTempC": 13.2,
+        "waveHeightM": 1.3,
+        "waveMaxM": 1.4
       },
       {
         "date": "2026-12-03",
         "waterTempC": 12.9,
-        "waveHeightM": 0.8,
-        "waveMaxM": 0.9
+        "waveHeightM": 1.0,
+        "waveMaxM": 1.3
       },
       {
         "date": "2026-12-04",
         "waterTempC": 12.6,
         "waveHeightM": 0.6,
-        "waveMaxM": 0.9
+        "waveMaxM": 0.7
       },
       {
         "date": "2026-12-05",
-        "waterTempC": 12.5,
+        "waterTempC": 12.1,
         "waveHeightM": 0.6,
+        "waveMaxM": 0.7
+      },
+      {
+        "date": "2026-12-06",
+        "waterTempC": 12.0,
+        "waveHeightM": 0.4,
         "waveMaxM": 0.7
       }
     ]
