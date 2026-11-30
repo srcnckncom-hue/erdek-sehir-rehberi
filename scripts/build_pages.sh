@@ -58,6 +58,7 @@ cat > "$OUT/index.html" <<'HTML'
   <ul>
     <li><a href="legal/gizlilik.html">Gizlilik Politikası</a></li>
     <li><a href="legal/kullanim-kosullari.html">Kullanım Koşulları</a></li>
+    <li><a href="legal/destek.html">Destek</a></li>
   </ul>
 </body>
 </html>

@@ -9,14 +9,31 @@ PROJECT = File.expand_path('../ios/Runner.xcodeproj', __dir__)
 NAME = 'ErdekWidget'
 
 project = Xcodeproj::Project.open(PROJECT)
-if project.targets.any? { |t| t.name == NAME }
+app = project.targets.find { |t| t.name == 'Runner' } or abort('Runner hedefi bulunamadı')
+
+# Apple gizlilik bildirimini (PrivacyInfo.xcprivacy) hedefin "Copy Bundle
+# Resources" fazına ekler; zaten ekliyse dokunmaz.
+def ensure_privacy_manifest(target, group)
+  ref = group.files.find { |f| f.path == 'PrivacyInfo.xcprivacy' } || group.new_reference('PrivacyInfo.xcprivacy')
+  unless target.resources_build_phase.files_references.include?(ref)
+    target.resources_build_phase.add_file_reference(ref, true)
+    puts "#{target.name}: PrivacyInfo.xcprivacy eklendi."
+  end
+end
+
+# Yalnızca iPhone (iPad için ayrı ekran görüntüsü ve inceleme gerekmesin).
+app.build_configurations.each { |c| c.build_settings['TARGETED_DEVICE_FAMILY'] = '1' }
+ensure_privacy_manifest(app, project.main_group['Runner'])
+
+if (existing = project.targets.find { |t| t.name == NAME })
+  ensure_privacy_manifest(existing, project.main_group.find_subpath(NAME, false))
+  project.save
   puts "#{NAME} hedefi zaten var."
   exit 0
 end
 
-app = project.targets.find { |t| t.name == 'Runner' } or abort('Runner hedefi bulunamadı')
 app_id = app.build_configurations.first.build_settings['PRODUCT_BUNDLE_IDENTIFIER']
-family = app.build_configurations.first.build_settings['TARGETED_DEVICE_FAMILY'] || '1,2'
+family = '1'
 
 widget = project.new_target(:app_extension, NAME, :ios, '16.0', nil, :swift)
 
@@ -28,6 +45,7 @@ widget.add_file_references([swift])
 group.new_reference('Info.plist')
 group.new_reference('ErdekWidget.entitlements')
 xcconfig = group.new_reference('Widget.xcconfig')
+ensure_privacy_manifest(widget, group)
 
 widget.build_configurations.each do |config|
   config.base_configuration_reference = xcconfig

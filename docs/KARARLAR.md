@@ -8,7 +8,7 @@
 > (+ → Add folder) ve şunu yaz: "docs/KARARLAR.md'yi oku, Erdek Şehir Rehberi'ne
 > kaldığımız yerden devam ediyoruz."
 >
-> Son güncelleme: 21.11.2026, renkli logo + çizim animasyonu ONAYLANDI (golden). Özellik paketi AŞAMA 1 (1–6) yazıldı, CI bekleniyor. Kullanıcı 12 özelliğin HEPSİNİ seçti: Aşama 1 = 1–6, Aşama 2 = 7–9, Aşama 3 = 10–11 (12 İngilizce öne alındı, yapıldı).
+> Son güncelleme: 30.11.2026 — App Store gönderim hazırlığı (r40, docs/APPSTORE.md). Derleme artık Codemagic'te.
 
 ## Durum
 - 1–4. adım TAMAM: iskelet + CI, veri katmanı, tasarım sistemi + bileşenler + golden, ana sayfa gerçek veriyle (AppShell, HomeScreen, AdSlot stub, nowProvider, AnnouncementsSeenStore, Launchers).
@@ -231,3 +231,63 @@
 - Uygulama: Kesintiler sayfası (Şu an süren / Planlı), ana sayfada uyarı şeridi (süren ya da 24 saat içinde başlayacak; Mahallem öncelikli), menü, arama ("su", "elektrik", "arıza"…). Ana sayfa "Kesinti" kutucuğu bu sayfayı açar; kesinti duyuruları sayfanın altından.
 - Mahallem: cihazda (`my_area`). Mahalle eşleştirmesi "Mah./Mahallesi", büyük-küçük ve Türkçe harf farkına bakmaz.
 - "Mahallemdeki kesintileri hatırlat": başlamadan 1 saat önce yerel bildirim (en fazla 10; kimlikler 2.100.000.000–2.100.000.999). Veri, mahalle ya da ayar değişince ve uygulama öne gelince yeniden kurulur.
+
+## Plajlar ve yüzme puanı (r31)
+- Plajlar = gezilecek yerlerde türü "plaj" olanlar. Yeni alan `amenities` (mavi_bayrak, cankurtaran, dus, wc, sezlong, otopark, engelli, sig, kum, cakil, restoran); panel → Gezilecek Yerler formunda çoklu seçim (form_kit: FieldKind.multiChoice).
+- "Bugün denize girilir mi?" puanı (0–100): su sıcaklığı, hava (anlık/bugünkü en yüksek), dalga (Copernicus), rüzgâr, yağış/fırtına. ≥75 Harika, ≥55 Girilir, ≥35 İdare eder, altı Uygun değil. Kabaca; plaj uyarılarına uyulması notu.
+- Görünür: Plajlar sayfası (menü, arama "plaj/yüzme/mavi bayrak", Hava › Deniz sekmesi), plaj ayrıntı sayfası.
+
+## Semt pazarları (r32)
+- Yeni içerik belgesi `markets` (data/markets.json, panel → Şehir Rehberi › Semt Pazarları, SQL: 0011_markets.sql).
+- Alanlar: ad, gün (1 Pzt … 7 Paz), başlangıç/bitiş saati (bitiş yoksa 14:00), yer, konum, aylar (mevsimlik pazar; boşsa bütün yıl), not.
+- Uygulama: Semt Pazarları sayfası (ana sayfadaki Pazar kutucuğu, menü, arama), bugünden başlayarak gün gün; kurulduğu gün ana sayfada "Bugün pazar var". Pazar duyuruları sayfanın altından.
+
+## Gezi rotaları (r33)
+- Yeni içerik belgesi `trips` (data/trips.json, panel → Keşfet › Gezi Rotaları, SQL: 0012_trips.sql; fotoğraflar content-images/trips/).
+- Alanlar: ad, tür (yuruyus/bisiklet/tekne/arac/tarih), zorluk, km, dakika, en uygun dönem, özet, anlatım, ipuçları, duraklar (panelde satır satır "Ad | enlem, boylam | not"), isteğe bağlı çizgi (enlem, boylam satırları), fotoğraflar.
+- Uygulama: Gezi Rotaları (menü, arama "rota/yürüyüş/kapıdağ"); ayrıntıda Apple Haritalar ile numaralı yeşil durak iğneleri + rota çizgisi (AppDelegate ErdekMapView: creationParams path/fit, iğne türü "stop"), "Rotayı haritada aç" (Google Haritalar yol tarifi, en fazla 9 ara durak), WhatsApp paylaşımı, güvenlik notu.
+
+## Harita katmanları (r34)
+- Yeni içerik belgesi `services` (data/services.json, panel → Şehir Rehberi › Harita Katmanları, SQL: 0013_services.sql).
+- Türler: taksi, atm, otopark, wc, sarj, akaryakit. Alanlar: ad, enlem/boylam (zorunlu), not, saatler, telefon.
+- Uygulama: Harita ve Yakınımdakiler süzgeçleri MapLayer'a geçti (eczane/işletme/yer her zaman; hizmet türleri verisi varsa). Dokununca bilgi penceresi (ara, yol tarifi). iOS iğneleri türüne göre renk/simge, sıkışınca önce gizlenir. Arama: "atm, taksi, otopark, tuvalet, şarj, benzin" → Yakınımdakiler.
+
+## Yumuşak geçişler, Erdek'te bugün, ana sayfa düzeni, Siri (r35)
+- Sayfa geçişi: SoftPageTransitionsBuilder (sağdan hafif kayarak belirme, alttaki sayfa solar; "Hareketi azalt" açıksa yok; sol kenardan sağa kaydırınca geri). Alt menüde sekme değişince içerik 260 ms'de belirir.
+- Ana sayfa "Erdek'te bugün" kartı: kesinti (vurgulu), hava, deniz (mayıs–ekim), nöbetçi eczane, pazar, bugünkü etkinlik; ayrı kesinti/pazar şeritlerinin yerini aldı.
+- Ana sayfayı düzenle: 16 kutucuktan istenenler, sürükleyerek sıra (cihazda `home_tiles`). "Tümünü gör" hepsini gösterir.
+- Siri / Kısayollar (App Intents, AppDelegate.swift): nöbetçi eczane, sıradaki feribot (yoksa otobüs), sıradaki namaz vakti — widget App Group kaydından, uygulamayı açmadan. Proje developmentRegion = tr.
+
+## Erdekspor, Atatürk ve Erdek, dil yan menüde (r36)
+- Erdekspor: balikesiraskf.com/takim/erdekspor (fikstür, sonuçlar, sezon istatistikleri) ve ana ligin grup sayfası (puan durumu) uygulama içinde okunur (package:html). Grup bağlantısı fikstürdeki "Süper Amatör … Grubu" adına göre sitenin menüsünden bulunur (yeni sezonda kendiliğinden değişir; bulunamazsa 2026-2027 A Grubu). Ham HTML cihazda önbelleklenir; 20 dk'dan eskiyse yenilenir, aşağı çekince zorla yenilenir, çevrimdışıyken son kopya. Lig süzgeci (Süper Amatör / U12…), maça dokununca federasyondaki maç detayı.
+- Atatürk ve Erdek sayfası (uygulama içi metin; kaynak: Özel Erdek, Bandırma Manşet). 24 Haziran ve 18 Eylül'de "Erdek'te bugün" kartında anma satırı.
+- Dil seçimi Ayarlar'dan kaldırıldı, yan menüde Görünüm'ün altında.
+- Yeni isteğe bağlı ana sayfa kutucukları: Erdekspor, Atatürk ve Erdek.
+
+## r37 — Hat durakları
+
+- Hatlara isteğe bağlı `stops` (durak adları, sırasıyla) eklendi. Ulaşım ekranında durak listesi (harita düğmesi kullanıcı isteğiyle kaldırıldı). Koordinat tutulmaz; durak kodları (ERD5 vb.) yazılmaz.
+- Şehir içi Otogar ⇄ Kamplar (Ay Kamping) hattı gerçek tarifeyle eklendi; örnek şehir içi hatlar kaldırıldı.
+
+## r38 — Yaşlı dostu düzen
+
+- Şehir içi hat seçimi kaydırmalı satır yerine iki sütunlu, alt alta büyük kartlar ("A ›" / "B").
+- Ana sayfada hikâyeler kaldırıldı (StoriesRow kodda duruyor, kullanılmıyor).
+- Hızlı işlemler: Otobüs Saatleri tek geniş satır (şehir içi açılır), altında Nöbetçi Eczane ve Feribot Saatleri yan yana.
+
+## r39 — Android
+
+- Android sürümü: ortak Dart kodu + Kotlin yerel parçalar (docs/ANDROID.md). Harita OpenStreetMap (osmdroid), widget'lar AppWidget, konum LocationManager.
+- Android'e özel dallar `isAndroidDevice` (dart:io Platform) ile; testler ana makinede çalıştığı için etkilenmez.
+- Gradle dosyaları repoda değil; `scripts/setup_android.sh` derlemede üretir, `android/app/erdek.gradle` ekler.
+
+## r40 — App Store gönderimi hazırlığı (30.11.2026)
+
+- Tarama sonucu düzeltilenler: Apple gizlilik bildirimi (ios/Runner/PrivacyInfo.xcprivacy + ios/ErdekWidget/PrivacyInfo.xcprivacy; UserDefaults CA92.1 + 1C8F.1; toplanan veri: Cihaz Kimliği [FCM] + Ürün Etkileşimi [reklam sayıları], ikisi de kişiyle ilişkilendirilmez, takip yok). add_widget_target.rb bunları her derlemede hedeflere ekler.
+- Yalnızca iPhone (TARGETED_DEVICE_FAMILY = 1, widget da) ve yalnızca dikey (Info.plist). CFBundleLocalizations tr + en. CFBundleName "Erdek Rehberi".
+- Destek sayfası docs/legal/destek.html (Pages /legal/destek.html = App Store destek URL'si). Gizlilik politikası 30.11.2026: Eczacı Odası (sunucu okur), Balıkesir ASKF (telefon doğrudan bağlanır), Apple Haritalar / OpenStreetMap eklendi. Destek e-postası hello@erdeksehirrehberi.com.tr (kullanıcı çalıştığını teyit etti).
+- Panel temizliği: supabase/manual/2026-11-30_yayin_oncesi_temizlik.sql (yedek tablo content_docs_yedek_20261130; ÖRNEK telefonları siler; ÖRNEK kaynak notlarını temizler; feribot "teyit edilecek" notunu kaldırır; iki şehir içi dönüş hattına TAHMİNİ saat + "Saatler tahminidir" notu; sonda kontrol sorgusu). Tahmini saatlerin listesi docs/APPSTORE.md §6 — kullanıcı yayından sonra düzeltecek.
+- Uygulamayla gelen yedek veriler derleme anında panelden yenilenir: scripts/export_content.py (get_content; ÖRNEK/isSample olan belgeye dokunmaz) + validate_data.py.
+- TestFlight derlemesi artık CODEMAGIC'te (GitHub Actions dakikası yok): codemagic.yaml → workflow "iOS TestFlight" (mac_mini_m2, Flutter 3.50.0, Xcode latest, env grubu erdek_ios: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, MATCH_PASSWORD, MATCH_GIT_URL, SUPABASE_URL, SUPABASE_ANON_KEY). Aynı Fastfile beta lane (match readonly) kullanılır. .github/workflows/ios-release.yml duruyor ama kullanılmıyor.
+- App Store metinleri, App Privacy cevapları, inceleme notu ve kontrol listesi: docs/APPSTORE.md.
+- Açık konular: Eczacı Odası ve ASKF'den yazılı izin (öneri); fotoğrafların ve "Atatürk ve Erdek" metninin kullanım hakkı; hero fotoğrafı.

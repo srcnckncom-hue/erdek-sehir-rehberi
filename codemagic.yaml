@@ -1,0 +1,63 @@
+# Codemagic — iOS TestFlight derlemesi (GitHub Actions'ın yerine).
+# Elle başlatılır: Codemagic → erdek-sehir-rehberi → Start new build → "iOS TestFlight".
+#
+# Gerekenler (Codemagic → App settings → Environment variables, grup adı: erdek_ios,
+# hepsi "Secure" işaretli). Değerler GitHub Secrets'takilerle AYNI:
+#   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (p8 dosyasının tamamı),
+#   MATCH_PASSWORD, MATCH_GIT_URL, SUPABASE_URL, SUPABASE_ANON_KEY
+#
+# İmzalama GitHub'dakiyle aynı: fastlane match (sertifikalar erdek-certificates reposunda).
+workflows:
+  ios-testflight:
+    name: iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 75
+    environment:
+      groups:
+        - erdek_ios
+      flutter: 3.50.0
+      xcode: latest
+      cocoapods: default
+      vars:
+        APP_ENV: prod
+        DATA_BASE_URL: https://srcnckncom-hue.github.io/erdek-sehir-rehberi
+        WEATHER_USER_AGENT: ErdekSehirRehberi/1.0 github.com/srcnckncom-hue/erdek-sehir-rehberi
+    scripts:
+      - name: Gizli ayarlar tanımlı mı?
+        script: |
+          missing=0
+          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 MATCH_PASSWORD MATCH_GIT_URL SUPABASE_URL SUPABASE_ANON_KEY; do
+            if [ -z "${!v:-}" ]; then echo "Eksik ortam değişkeni: $v (erdek_ios grubu)"; missing=1; fi
+          done
+          exit $missing
+
+      - name: Flutter paketleri
+        script: |
+          flutter --version
+          flutter pub get
+          flutter gen-l10n
+
+      - name: Uygulama ayarları (config/env.json, repoya girmez)
+        script: bash scripts/make_env.sh config/env.json
+
+      - name: Yedek içerikleri panelle eşitle
+        script: |
+          python3 -m pip install --user --quiet jsonschema
+          python3 scripts/export_content.py
+          python3 scripts/validate_data.py
+
+      - name: Ruby paketleri (fastlane)
+        script: |
+          gem install bundler --no-document
+          bundle install
+
+      - name: Widget hedefi + gizlilik bildirimleri
+        script: bundle exec ruby scripts/add_widget_target.rb
+
+      - name: Derle, imzala ve TestFlight'a gönder
+        script: bundle exec fastlane ios beta
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - ~/Library/Logs/gym/*.log
