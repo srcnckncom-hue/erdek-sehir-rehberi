@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io' show HttpDate;
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
