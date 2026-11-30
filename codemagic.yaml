@@ -13,6 +13,15 @@ workflows:
     name: iOS TestFlight
     instance_type: mac_mini_m2
     max_build_duration: 75
+    # Önbellek: paketler ve derlenmiş native kod bir sonraki derlemede yeniden
+    # kullanılır (Codemagic 14 gün saklar). İlk derleme önbelleği doldurur,
+    # sonrakiler hızlanır.
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/Library/Caches/CocoaPods
+        - $CM_BUILD_DIR/vendor/bundle
+        - $HOME/Library/Developer/Xcode/DerivedData/CompilationCache.noindex
     environment:
       groups:
         - erdek_ios
@@ -41,27 +50,60 @@ workflows:
       - name: Uygulama ayarları (config/env.json, repoya girmez)
         script: bash scripts/make_env.sh config/env.json
 
+      # GitHub Actions dakikası bittiğinde de kontrol yapılsın diye: hata varsa
+      # derleme burada durur, TestFlight'a bozuk sürüm gitmez.
+      - name: Kod kontrolü (flutter analyze + test)
+        script: |
+          flutter analyze
+          flutter test --exclude-tags golden
+
       - name: Yedek içerikleri panelle eşitle
         script: |
           python3 -m pip install --user --quiet jsonschema
           python3 scripts/export_content.py
           python3 scripts/validate_data.py
 
-      - name: Ruby paketleri (fastlane)
+      - name: Ruby paketleri (fastlane, önbellekten)
         script: |
           gem install bundler --no-document
+          bundle config set --local path vendor/bundle
           bundle install
 
       - name: Widget hedefi + gizlilik bildirimleri
         script: bundle exec ruby scripts/add_widget_target.rb
 
       - name: Derle, imzala ve TestFlight'a gönder
-        script: bundle exec fastlane ios beta
+        script: |
+          # Xcode derleme önbelleği: değişmeyen native kod yeniden derlenmez.
+          export COMPILATION_CACHE_ENABLE_CACHING=YES
+          bundle exec fastlane ios beta
 
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
       - ~/Library/Logs/gym/*.log
+
+  # Yalnızca kontrol (imzalama/yükleme yok, ~5-8 dk). Bir değişikliği TestFlight'a
+  # göndermeden önce denemek için: Start new build → "Kontrol (analyze + test)".
+  checks:
+    name: Kontrol (analyze + test)
+    instance_type: mac_mini_m2
+    max_build_duration: 25
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+    environment:
+      flutter: 3.50.0
+    scripts:
+      - name: Flutter paketleri
+        script: |
+          flutter --version
+          flutter pub get
+          flutter gen-l10n
+      - name: flutter analyze
+        script: flutter analyze
+      - name: flutter test
+        script: flutter test --exclude-tags golden --reporter expanded
 
   # Sertifika + profilleri YENİDEN oluşturur (MATCH_PASSWORD kaybolursa / profiller yenilenecekse).
   # Önce erdek-certificates reposunu boşaltın ve Apple'da eski "Apple Distribution" (match) sertifikasını iptal edin.

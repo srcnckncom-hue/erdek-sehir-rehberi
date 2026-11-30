@@ -315,3 +315,10 @@
 - Doğrulama: 1 Aralık 2026 (son dördün) Ay ~07:05'te tepede, ~00:23 doğar, ~13:34 batar, ~19:27 ayak altında — fiziksel beklentiyle uyumlu (son dördünde Ay güneş saatiyle ~06:00'da tepede; Erdek'te güneş öğlesi ~12:58). Testler ±15 dk tolerans.
 - Arayüz: Detaylı tahmin tablosunda "Balık (solunar)" satırı — saat başına 0–3 balık ikonu (·: dönem dışı, 1: küçük, 2: büyük, 3: büyük + yeni ay/dolunay). Altta "Balık · solunar tahmini (bugün)" kartı: büyük/küçük dönem saat aralıkları + açıklama notu ("rüzgâr, dalga, su sıcaklığı da en az bunun kadar etkili").
 - Solunar geleneksel/halk yöntemidir, bilimsel garanti değil; metin buna göre temkinli yazıldı.
+
+## r42b — Kontroller Codemagic'e de taşındı (30.11.2026)
+
+- GitHub Actions aylık dakikası bitti (ertesi gün sıfırlanıyor). Kullanıcı kararı: bundan sonra derleme/kontrol Codemagic üzerinden.
+- codemagic.yaml: `ios-testflight` artık imzalamadan önce `flutter analyze` + `flutter test --exclude-tags golden` çalıştırır (hata varsa TestFlight'a gitmez). Yeni `checks` iş akışı: yalnız analyze + test, imzasız.
+- GitHub'daki zamanlanmış veri işleri (eczane/namaz/deniz senkronu, Pages) dakika sıfırlanana kadar çalışmaz; uygulama son yayımlanan veriyi + panel (Supabase) verisini kullanmaya devam eder.
+- r42c: Codemagic önbelleği eklendi (ios-testflight): ~/.pub-cache, CocoaPods önbelleği, vendor/bundle (fastlane gem'leri), Xcode derleme önbelleği (COMPILATION_CACHE_ENABLE_CACHING=YES + DerivedData/CompilationCache.noindex). İlk derleme önbelleği doldurur; sonrakiler daha kısa. Not: TestFlight'a her seferinde tam .ipa gider (Apple kısmi yükleme kabul etmez); kullanıcı tarafındaki App Store güncellemesi zaten yalnız farkı indirir.

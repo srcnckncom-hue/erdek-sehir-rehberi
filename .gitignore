@@ -55,3 +55,7 @@ fastlane/test_output
 
 # CI'da üretilen ekran görüntüleri (artifact olarak indirilir)
 test/goldens/screens/
+
+# Codemagic: fastlane gem önbelleği
+/vendor/bundle/
+/.bundle/
