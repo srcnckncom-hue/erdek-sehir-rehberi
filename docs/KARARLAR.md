@@ -368,3 +368,4 @@
 ## r48 — Anasayfa hava satırı kesilmesin (02.12.2026)
 
 - "Hissedilen 8° | Poyraz 12 km/s | 6°/12°" dar ekranda tek satıra sığmıyor, "Hissedile…" diye kesiliyordu. Hero'daki hava satırı artık Wrap: öğeler kısaltılmaz, sığmayan alt satıra iner (konum/güncelleme satırı eskisi gibi tek satır). Hero'daki Spacer ek satırı karşılar.
+- r48b: Golden testleri iPhone SE'de hero Column'un 1 px taştığını gösterdi (Wrap ikinci satır). AppSpacing.heroHeight 295 → 315 (+20 px, bir satır). Golden görüntüleri CI'da yeniden üretilir.

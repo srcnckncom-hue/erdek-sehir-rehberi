@@ -25,7 +25,8 @@ abstract final class AppSpacing {
   static const chipHeight = 50.0;
   static const tileHeight = 70.0;
   static const searchHeight = 48.0;
-  static const heroHeight = 295.0;
+  // +20: hava satırı (Hissedilen | rüzgâr | min/maks) dar ekranda iki satıra iner.
+  static const heroHeight = 315.0;
   static const tabBarHeight = 64.0;
   static const minTouchTarget = 44.0;
 }
