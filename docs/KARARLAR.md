@@ -364,3 +364,7 @@
 - Anahtar `RAINBOW_API_KEY`: Codemagic erdek_ios grubuna (Secure). make_env.sh / env.example / Env.rainbowApiKey. Yoksa "Yağmur (canlı)" EUMETSAT uydu yağış tahminine düşer.
 - Maliyet riski: anahtar uygulamada (dart-define). Kötüye kullanım/aşım görülürse Supabase Edge Function vekili (anahtar sunucuda) yapılacak. Rainbow panelinden aylık kullanım takip edilmeli.
 - Hissedilen sıcaklık: cihazda, Steadman/BOM "apparent temperature" (T + 0,33e − 0,70v − 4). Hava kartında, anasayfa hero'da (nem yerine), detaylı tabloda "Hissedilen" satırı.
+
+## r48 — Anasayfa hava satırı kesilmesin (02.12.2026)
+
+- "Hissedilen 8° | Poyraz 12 km/s | 6°/12°" dar ekranda tek satıra sığmıyor, "Hissedile…" diye kesiliyordu. Hero'daki hava satırı artık Wrap: öğeler kısaltılmaz, sığmayan alt satıra iner (konum/güncelleme satırı eskisi gibi tek satır). Hero'daki Spacer ek satırı karşılar.

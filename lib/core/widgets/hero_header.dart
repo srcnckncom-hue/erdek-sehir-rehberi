@@ -199,6 +199,8 @@ class HeroHeader extends StatelessWidget {
                     const SizedBox(height: AppSpacing.xxs),
                     _DetailRow(
                       style: detailStyle,
+                      // Hava bilgileri kesilmesin: sığmazsa alt satıra geçer.
+                      wrap: true,
                       items: [
                         if (weather!.feelsLikeLabel != null)
                           (AppIcons.thermometer, weather!.feelsLikeLabel!)
@@ -232,13 +234,38 @@ class HeroHeader extends StatelessWidget {
 }
 
 class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.items, required this.style});
+  const _DetailRow({required this.items, required this.style, this.wrap = false});
 
   final List<(AppIconData, String)> items;
   final TextStyle style;
 
+  /// true: öğeler kısaltılmaz, sığmayan alt satıra iner.
+  final bool wrap;
+
   @override
   Widget build(BuildContext context) {
+    if (wrap) {
+      return Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        runSpacing: AppSpacing.xxs,
+        children: [
+          for (var i = 0; i < items.length; i++)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (i > 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                    child: Text('|', style: style),
+                  ),
+                AppIcon(items[i].$1, size: 18, color: style.color),
+                const SizedBox(width: AppSpacing.xxs),
+                Text(items[i].$2, style: style, maxLines: 1, softWrap: false),
+              ],
+            ),
+        ],
+      );
+    }
     final children = <Widget>[];
     for (var i = 0; i < items.length; i++) {
       if (i > 0) {
