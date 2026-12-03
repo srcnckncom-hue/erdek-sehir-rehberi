@@ -238,6 +238,29 @@ class PushTopicsNotifier extends Notifier<Set<PushTopic>> {
     return ok;
   }
 
+  /// Kullanıcı hiçbir konu için seçim yapmamış mı (ilk kurulum).
+  bool get undecided {
+    final store = ref.read(pushPrefsStoreProvider);
+    return PushTopic.values.every((t) => store.read(t) == null);
+  }
+
+  /// İlk kurulumda: bildirim izni penceresi çıkar, izin verilirse tüm konular
+  /// açılır. Kullanıcı daha önce bir seçim yaptıysa (ör. tanıtımda kapattıysa)
+  /// dokunulmaz. İzin verilmezse konular kapalı kaydedilir; Ayarlar'dan açılabilir.
+  Future<void> enableAllOnFirstRun() async {
+    if (!undecided) return;
+    for (final t in PushTopic.values) {
+      if (!await setEnabled(t, true)) {
+        for (final rest in PushTopic.values) {
+          if (ref.read(pushPrefsStoreProvider).read(rest) == null) {
+            await ref.read(pushPrefsStoreProvider).write(rest, false);
+          }
+        }
+        return;
+      }
+    }
+  }
+
   /// Açılışta: açık konulara aboneliği tazele (yeni cihaz anahtarı, yeni konu).
   /// İzin penceresi yalnızca daha önce izin verilmişse sessizce geçer.
   Future<void> refresh() async {

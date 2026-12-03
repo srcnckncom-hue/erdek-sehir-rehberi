@@ -85,7 +85,7 @@ class LocalReminderScheduler implements ReminderScheduler {
     final android = plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     if (android != null) return await android.requestNotificationsPermission() ?? false;
     final ios = plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
-    final granted = await ios?.requestPermissions(alert: true, badge: false, sound: true);
+    final granted = await ios?.requestPermissions(alert: true, badge: true, sound: true);
     return granted ?? false;
   }
 

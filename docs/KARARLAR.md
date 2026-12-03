@@ -381,3 +381,10 @@
   - Aynı bildirim iki yoldan gelirse (kimlik ya da aynı başlık+metin, 10 dk içinde) bir kez kaydedilir.
 - Rozet: unreadAnnouncementsProvider (panel duyuruları + bildirimler, son görülmeden yeni olanlar) → zildeki sayı ve uygulama simgesi rozeti (iOS setBadgeCount; Android'de başlatıcı kendi gösterir). Duyurular açılınca 0. Panel bildirimlerinde aps.badge = 1 (uygulama kapalıyken simgede işaret; açılınca gerçek sayıya düzeltilir). Firebase konsolunda iOS rozeti elle ayarlanabilir.
 - send-push değişti → Supabase › Edge Functions › send-push koduna yeni hali yapıştırılmalı (docs/BILDIRIM_GONDER.md). Panel duyuru türlerine "Ulaşım" eklendi; şema announcements.category enum'a "ulasim".
+
+## r51 — İlk kurulumda bildirim izni (03.12.2026)
+
+- Tanıtım bitince ("Başla" ya da "Geç") iOS/Android bildirim izni penceresi çıkar; izin verilirse tüm bildirim konuları (Önemli duyurular, Kesintiler, Ulaşım, Etkinlikler) açılır ve FCM konularına abone olunur. PushTopicsNotifier.enableAllOnFirstRun(): kullanıcı hiçbir konuda seçim yapmamışsa çalışır; tanıtımdaki duyuru anahtarını kendisi kapattıysa dokunulmaz. İzin verilmezse konular kapalı kaydedilir (bir daha sorulmaz, Ayarlar › Bildirim konuları'ndan açılır).
+- Tanıtımı önceki sürümde geçmiş ama seçim yapmamış kullanıcıya uygulama açılışında bir kez aynı pencere (AppShell).
+- Yerel bildirim izinleri (vakit, sefer hatırlatma) artık rozet izniyle birlikte isteniyor (badge: true) — uygulama simgesi rozeti için gerekli.
+- r51b: Codemagic TestFlight yüklemesi "Invalid Pre-Release Train. The train version '1.0.0' is closed" (90186) ile durdu → 1.0 sürümü onaylanınca/incelemeye girince o sürüme yeni derleme eklenemez. pubspec.yaml version 1.0.0+1 → 1.1.0+1 (derleme numarasını fastlane TestFlight'taki en sondan +1 verir). Her yeni App Store sürümünde sürüm adı artırılmalı.

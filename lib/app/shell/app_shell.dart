@@ -87,6 +87,11 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_collectDeliveredPushes());
       unawaited(_handleInitialPush());
+      // Tanıtımı önceki sürümde geçmiş ve bildirim seçimi yapmamış kullanıcıya
+      // bir kez izin penceresi (yeni kurulumda tanıtımın sonunda sorulur).
+      if (ref.read(pushAvailableProvider) && ref.read(pushTopicsProvider.notifier).undecided) {
+        unawaited(ref.read(pushTopicsProvider.notifier).enableAllOnFirstRun());
+      }
     });
   }
 

@@ -11,6 +11,7 @@ import '../../features/prayer/notifications/prayer_notifications.dart';
 import '../../features/prayer/presentation/notification_settings_sheet.dart';
 import '../../features/push/push_service.dart';
 import '../../features/push/push_topics_screen.dart';
+import '../../features/reminders/reminder_scheduler.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers.dart';
 
@@ -48,9 +49,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (_finishing) return;
     _finishing = true;
     try {
+      await _askNotificationPermission();
       await ref.read(onboardingStoreProvider).markDone();
     } finally {
       if (mounted) widget.onFinished();
+    }
+  }
+
+  /// İlk kurulumda bildirim izni penceresi (iOS/Android) çıkar. İzin verilirse
+  /// panel ve Firebase bildirimlerinin tüm konuları açılır. Kullanıcı tanıtımda
+  /// duyuru anahtarını kendisi kapattıysa sorulmaz.
+  Future<void> _askNotificationPermission() async {
+    try {
+      if (ref.read(pushAvailableProvider)) {
+        await ref.read(pushTopicsProvider.notifier).enableAllOnFirstRun();
+      } else {
+        await ref.read(reminderSchedulerProvider).requestPermission();
+      }
+    } on Object catch (e) {
+      debugPrint('Bildirim izni istenemedi: $e');
     }
   }
 
