@@ -86,6 +86,30 @@ import WidgetKit
         case "addToCalendar":
           let args = call.arguments as? [String: Any] ?? [:]
           AppDelegate.calendar.present(args, from: AppDelegate.topViewController, result: result)
+        case "setBadge":
+          // Uygulama simgesi rozeti = okunmamış duyuru sayısı (lib/app/shell/app_shell.dart).
+          let count = (call.arguments as? [String: Any])?["count"] as? Int ?? 0
+          UNUserNotificationCenter.current().setBadgeCount(max(0, count)) { _ in }
+          result(nil)
+        case "deliveredNotifications":
+          // Bildirim merkezinde duranlar: uygulama kapalıyken gelip dokunulmayan
+          // bildirimler de Duyurular'a alınır (lib/features/push/push_inbox.dart).
+          UNUserNotificationCenter.current().getDeliveredNotifications { list in
+            let items: [[String: Any]] = list.map { n in
+              var data: [String: String] = [:]
+              for (k, v) in n.request.content.userInfo {
+                if let key = k as? String, let value = v as? String { data[key] = value }
+              }
+              return [
+                "id": data["gcm.message_id"] ?? n.request.identifier,
+                "title": n.request.content.title,
+                "body": n.request.content.body,
+                "date": Int(n.date.timeIntervalSince1970 * 1000),
+                "data": data,
+              ]
+            }
+            DispatchQueue.main.async { result(items) }
+          }
         default:
           result(FlutterMethodNotImplemented)
         }

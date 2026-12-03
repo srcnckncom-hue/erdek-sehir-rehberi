@@ -369,3 +369,15 @@
 
 - "Hissedilen 8° | Poyraz 12 km/s | 6°/12°" dar ekranda tek satıra sığmıyor, "Hissedile…" diye kesiliyordu. Hero'daki hava satırı artık Wrap: öğeler kısaltılmaz, sığmayan alt satıra iner (konum/güncelleme satırı eskisi gibi tek satır). Hero'daki Spacer ek satırı karşılar.
 - r48b: Golden testleri iPhone SE'de hero Column'un 1 px taştığını gösterdi (Wrap ikinci satır). AppSpacing.heroHeight 295 → 315 (+20 px, bir satır). Golden görüntüleri CI'da yeniden üretilir.
+
+## r50 — 1.1 güncellemesi: menü, otobüs kısayolu, bildirim kutusu, rozet (03.12.2026)
+
+- ☰ menü: Görünüm (tema) ve Dil logonun hemen altına alındı; Keşfet'te Hava Durumu Favoriler'in hemen altında (key drawer_weather).
+- Ana sayfa: "Erdek'te bugün" kartı kaldırıldı (today_card.dart duruyor, kullanılmıyor). "Otobüs Saatleri" kısayolu artık Ulaşım › Otobüs (Erdek ⇄ Bandırma) açar; şehir içi hatlar Ulaşım › Şehir İçi'nde.
+- Bildirimler Duyurular'a kaydedilir (lib/features/push/push_inbox.dart, Hive 'settings' › push_inbox, en fazla 50, 14 gün görünür):
+  - Kaynaklar: uygulama açıkken gelen (FirebaseMessaging.onMessage), dokunularak açılan (onMessageOpenedApp / getInitialMessage), uygulama kapalıyken gelip bildirim merkezinde duran (yerel kanal erdek/system › deliveredNotifications; iOS UNUserNotificationCenter, Android activeNotifications — yalnız FCM etiketli olanlar).
+  - Panelden gelen: send-push artık data {source:"panel", topic} + Android etiketi "erdek_<konu>_<zaman>" gönderir → konu kategorisi (kesintiler→Kesinti, etkinlikler→Etkinlik, ulasim→Ulaşım [YENİ kategori 'ulasim'], duyurular→Genel). Dokununca Duyurular o kategoriyle açılır.
+  - Firebase konsolundan gelen: kategori yok → kart "Genel", dokununca Duyurular "Tümü" ile açılır.
+  - Aynı bildirim iki yoldan gelirse (kimlik ya da aynı başlık+metin, 10 dk içinde) bir kez kaydedilir.
+- Rozet: unreadAnnouncementsProvider (panel duyuruları + bildirimler, son görülmeden yeni olanlar) → zildeki sayı ve uygulama simgesi rozeti (iOS setBadgeCount; Android'de başlatıcı kendi gösterir). Duyurular açılınca 0. Panel bildirimlerinde aps.badge = 1 (uygulama kapalıyken simgede işaret; açılınca gerçek sayıya düzeltilir). Firebase konsolunda iOS rozeti elle ayarlanabilir.
+- send-push değişti → Supabase › Edge Functions › send-push koduna yeni hali yapıştırılmalı (docs/BILDIRIM_GONDER.md). Panel duyuru türlerine "Ulaşım" eklendi; şema announcements.category enum'a "ulasim".

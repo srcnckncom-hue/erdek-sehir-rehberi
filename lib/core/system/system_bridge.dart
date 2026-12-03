@@ -18,6 +18,13 @@ abstract interface class SystemBridge {
   /// iOS'un kendi "Etkinlik ekle" penceresini doldurulmuş açar.
   /// Sonuç: [CalendarResult].
   Future<CalendarResult> addToCalendar(CalendarEntry entry);
+
+  /// Uygulama simgesindeki rozet sayısı (iOS; Android'de başlatıcı kendi gösterir).
+  Future<void> setBadgeCount(int count);
+
+  /// Bildirim merkezinde duran bildirimler: title, body, date (ms), data (Map), tag.
+  /// Uygulama kapalıyken gelip dokunulmayanları Duyurular'a almak için.
+  Future<List<Map<String, Object?>>> deliveredNotifications();
 }
 
 enum CalendarResult { saved, canceled, denied, unavailable }
@@ -94,6 +101,28 @@ class ChannelSystemBridge implements SystemBridge {
       return CalendarResult.unavailable;
     }
   }
+
+  @override
+  Future<void> setBadgeCount(int count) async {
+    try {
+      await _channel.invokeMethod<void>('setBadge', {'count': count});
+    } on Exception {
+      // Rozet ayarlanamadıysa önemli değil.
+    }
+  }
+
+  @override
+  Future<List<Map<String, Object?>>> deliveredNotifications() async {
+    try {
+      final list = await _channel.invokeListMethod<Object?>('deliveredNotifications') ?? const [];
+      return [
+        for (final e in list)
+          if (e is Map) e.map((k, v) => MapEntry('$k', v)),
+      ];
+    } on Exception {
+      return const [];
+    }
+  }
 }
 
 /// Testler ve önizlemeler.
@@ -117,6 +146,16 @@ class NoopSystemBridge implements SystemBridge {
     calendar.add(entry);
     return CalendarResult.saved;
   }
+
+  int? badge;
+
+  @override
+  Future<void> setBadgeCount(int count) async => badge = count;
+
+  List<Map<String, Object?>> delivered = const [];
+
+  @override
+  Future<List<Map<String, Object?>>> deliveredNotifications() async => delivered;
 }
 
 /// main() içinde ChannelSystemBridge ile override edilir.

@@ -16,6 +16,7 @@ import 'core/settings/usage_store.dart';
 import 'core/system/system_bridge.dart';
 import 'core/time/erdek_time.dart';
 import 'features/prayer/notifications/prayer_notifications.dart';
+import 'features/push/push_inbox.dart';
 import 'features/push/push_service.dart';
 import 'features/reminders/reminder_scheduler.dart';
 import 'l10n/app_localizations.dart';
@@ -53,8 +54,10 @@ Future<void> main() async {
         usageStoreProvider.overrideWithValue(HiveUsageStore(settingsBox)),
         systemBridgeProvider.overrideWithValue(ChannelSystemBridge()),
         pushPrefsStoreProvider.overrideWithValue(HivePushPrefsStore(settingsBox)),
+        pushInboxStoreProvider.overrideWithValue(HivePushInboxStore(settingsBox)),
         if (push != null) ...[
           pushServiceProvider.overrideWithValue(push),
+          pushEventsProvider.overrideWithValue(push),
           pushAvailableProvider.overrideWithValue(true),
         ],
         prayerNotificationSettingsStoreProvider.overrideWithValue(

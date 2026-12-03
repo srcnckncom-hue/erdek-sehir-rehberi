@@ -1,5 +1,8 @@
 package com.erdek.sehirrehberi.erdekrehberi
 
+import android.app.Notification
+import android.app.NotificationManager
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.CalendarContract
@@ -46,6 +49,9 @@ class MainActivity : FlutterActivity() {
                     result.success(info.versionName)
                 }
                 "addToCalendar" -> result.success(addToCalendar(call.arguments as? Map<*, *>))
+                // Android'de rozeti başlatıcı bildirimlerden kendisi gösterir.
+                "setBadge" -> result.success(null)
+                "deliveredNotifications" -> result.success(deliveredNotifications())
                 else -> result.notImplemented()
             }
         }
@@ -103,5 +109,31 @@ class MainActivity : FlutterActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == LocationHelper.REQUEST_CODE) location.onPermissionResult(grantResults)
+    }
+
+    /**
+     * Bildirim çubuğunda duran bildirimler (FCM'den gelenler). Panel bildirimlerinde
+     * konu, bildirim etiketinde ("erdek_<konu>") taşınır; data alanlarına buradan erişilemez.
+     */
+    private fun deliveredNotifications(): List<Map<String, Any?>> {
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        return manager.activeNotifications
+            .filter { it.packageName == packageName }
+            .mapNotNull { sbn ->
+                val extras = sbn.notification.extras
+                val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+                val body = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+                if (title.isNullOrBlank() && body.isNullOrBlank()) return@mapNotNull null
+                // Uygulamanın kendi hatırlatmaları (vakit, sefer) duyuru değil: yalnız FCM.
+                if (sbn.tag == null || !(sbn.tag.startsWith("FCM-") || sbn.tag.startsWith("erdek_"))) return@mapNotNull null
+                mapOf(
+                    "id" to "${sbn.tag}-${sbn.id}",
+                    "title" to title,
+                    "body" to body,
+                    "date" to sbn.postTime,
+                    "tag" to sbn.tag,
+                    "data" to emptyMap<String, String>(),
+                )
+            }
     }
 }

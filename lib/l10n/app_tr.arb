@@ -422,7 +422,7 @@
   "segmentContacts": "Telefonlar",
   "segmentAnnouncements": "Duyurular",
   "filterAll": "Tümü",
-  "categoryName": "{category, select, kesinti{Kesinti} pazar{Pazar} etkinlik{Etkinlik} other{Genel}}",
+  "categoryName": "{category, select, kesinti{Kesinti} pazar{Pazar} etkinlik{Etkinlik} ulasim{Ulaşım} other{Genel}}",
   "@categoryName": {
     "placeholders": {
       "category": {

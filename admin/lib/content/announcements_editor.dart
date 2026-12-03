@@ -5,7 +5,7 @@ import '../screens/push_screen.dart';
 import 'content_editor.dart';
 import 'form_kit.dart';
 
-const _categories = {'genel': 'Genel', 'kesinti': 'Kesinti', 'pazar': 'Pazar', 'etkinlik': 'Etkinlik'};
+const _categories = {'genel': 'Genel', 'kesinti': 'Kesinti', 'pazar': 'Pazar', 'etkinlik': 'Etkinlik', 'ulasim': 'Ulaşım'};
 
 /// Duyurular. Bitiş tarihi geçen duyuru uygulamada kendiliğinden kalkar.
 /// Her duyurunun yanındaki ✈ düğmesi onu anlık bildirim olarak da gönderir

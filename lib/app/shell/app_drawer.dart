@@ -35,8 +35,8 @@ import '../../features/settings/presentation/settings_screen.dart';
 import '../app_info.dart';
 import '../providers.dart';
 
-/// ☰ menüsü: bağımsızlık notu, Keşfet (gezilecek yerler, tarih), Görünüm
-/// (açık/koyu tema), Ayarlar ve Hakkında, paylaş, hata bildir.
+/// ☰ menüsü: logo ve bağımsızlık notu, Görünüm (tema) ve Dil, Keşfet
+/// (Favoriler, Hava Durumu, …), Ayarlar ve Hakkında, paylaş, hata bildir.
 class AppDrawer extends ConsumerWidget {
   const AppDrawer({super.key});
 
@@ -66,6 +66,37 @@ class AppDrawer extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.xxl),
             Text(
+              l10n.appearanceTitle,
+              style: AppTypography.label.copyWith(color: p.textSecondary),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            SegmentedPills<ThemeMode>(
+              key: const Key('theme_mode_selector'),
+              selected: themeMode,
+              onSelected: (mode) => ref.read(themeModeProvider.notifier).setMode(mode),
+              options: [
+                SegmentOption(value: ThemeMode.light, label: l10n.themeLight, icon: AppIcons.themeLight),
+                SegmentOption(value: ThemeMode.dark, label: l10n.themeDark, icon: AppIcons.themeDark),
+                SegmentOption(value: ThemeMode.system, label: l10n.themeSystem, icon: AppIcons.themeSystem),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            Text(
+              l10n.languageTitle,
+              style: AppTypography.label.copyWith(color: p.textSecondary),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            SegmentedPills<String>(
+              key: const Key('drawer_language'),
+              selected: ref.watch(localeProvider).languageCode,
+              onSelected: (code) => ref.read(localeProvider.notifier).setLocale(Locale(code)),
+              options: [
+                SegmentOption(value: 'tr', label: l10n.languageTurkish, icon: AppIcons.language),
+                SegmentOption(value: 'en', label: l10n.languageEnglish, icon: AppIcons.language),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            Text(
               l10n.exploreTitle,
               style: AppTypography.label.copyWith(color: p.textSecondary),
             ),
@@ -76,6 +107,14 @@ class AppDrawer extends ConsumerWidget {
               color: p.iconOrange,
               title: l10n.favoritesTitle,
               onTap: () => _push(context, const FavoritesScreen()),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _NavRow(
+              key: const Key('drawer_weather'),
+              icon: AppIcons.forecast,
+              color: p.iconBlue,
+              title: l10n.weatherTitle,
+              onTap: () => _push(context, const WeatherScreen()),
             ),
             const SizedBox(height: AppSpacing.sm),
             _NavRow(
@@ -167,13 +206,6 @@ class AppDrawer extends ConsumerWidget {
               const SizedBox(height: AppSpacing.sm),
             ],
             _NavRow(
-              icon: AppIcons.forecast,
-              color: p.iconBlue,
-              title: l10n.weatherTitle,
-              onTap: () => _push(context, const WeatherScreen()),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _NavRow(
               key: const Key('drawer_map'),
               icon: AppIcons.map,
               color: p.mint.foreground,
@@ -194,37 +226,6 @@ class AppDrawer extends ConsumerWidget {
               color: p.accentRed,
               title: l10n.emergencyScreenTitle,
               onTap: () => _push(context, const EmergencyScreen()),
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            Text(
-              l10n.appearanceTitle,
-              style: AppTypography.label.copyWith(color: p.textSecondary),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            SegmentedPills<ThemeMode>(
-              key: const Key('theme_mode_selector'),
-              selected: themeMode,
-              onSelected: (mode) => ref.read(themeModeProvider.notifier).setMode(mode),
-              options: [
-                SegmentOption(value: ThemeMode.light, label: l10n.themeLight, icon: AppIcons.themeLight),
-                SegmentOption(value: ThemeMode.dark, label: l10n.themeDark, icon: AppIcons.themeDark),
-                SegmentOption(value: ThemeMode.system, label: l10n.themeSystem, icon: AppIcons.themeSystem),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            Text(
-              l10n.languageTitle,
-              style: AppTypography.label.copyWith(color: p.textSecondary),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            SegmentedPills<String>(
-              key: const Key('drawer_language'),
-              selected: ref.watch(localeProvider).languageCode,
-              onSelected: (code) => ref.read(localeProvider.notifier).setLocale(Locale(code)),
-              options: [
-                SegmentOption(value: 'tr', label: l10n.languageTurkish, icon: AppIcons.language),
-                SegmentOption(value: 'en', label: l10n.languageEnglish, icon: AppIcons.language),
-              ],
             ),
             const SizedBox(height: AppSpacing.xxl),
             Text(

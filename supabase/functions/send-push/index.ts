@@ -171,7 +171,13 @@ Deno.serve(async (req) => {
         message: {
           topic,
           notification: { title, body },
-          apns: { payload: { aps: { sound: "default" } } },
+          // Uygulama bildirimi Duyurular'da bu konunun kategorisinde gösterir
+          // (lib/features/push/push_inbox.dart). data değerleri metin olmalı.
+          data: { source: "panel", topic },
+          // Android: bildirim çubuğundan okurken konu etiketten bulunur.
+          android: { notification: { tag: `erdek_${topic}_${Date.now()}` } },
+          // iOS: kapalıyken simgede rozet görünsün; uygulama açılınca gerçek okunmamış sayısına düzeltilir.
+          apns: { payload: { aps: { sound: "default", badge: 1 } } },
         },
       }),
     });

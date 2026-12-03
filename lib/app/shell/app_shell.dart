@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/system/system_bridge.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/widgets/widgets.dart';
+import '../../features/announcements/data/announcements_repository.dart';
 import '../../features/contacts/presentation/directory_screen.dart';
+import '../../features/contacts/presentation/directory_selection.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/home_widget_sync/widget_sync.dart';
 import '../../features/outages/outages.dart';
@@ -15,6 +18,8 @@ import '../../features/pharmacy/presentation/pharmacy_screen.dart';
 import '../../features/prayer/data/prayer_repository.dart';
 import '../../features/prayer/notifications/prayer_notifications.dart';
 import '../../features/prayer/presentation/prayer_screen.dart';
+import '../../features/push/push_inbox.dart';
+import '../../features/push/push_service.dart';
 import '../../features/ramadan/ramadan.dart';
 import '../../features/reminders/reminder_scheduler.dart';
 import '../../features/transport/data/transport_repository.dart';
@@ -39,6 +44,7 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   late AppTab _tab = widget.initialTab;
+  StreamSubscription<IncomingPush>? _pushSub;
 
   /// Sekme değişince içerik hafifçe belirir (0 → 1).
   late final _tabFade = AnimationController(vsync: this, duration: const Duration(milliseconds: 260), value: 1);
@@ -65,6 +71,62 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     ref.listenManual(outagesDataProvider, (_, _) => _syncOutages(), fireImmediately: true);
     ref.listenManual(myAreaProvider, (_, _) => _syncOutages());
     ref.listenManual(outageRemindersProvider, (_, _) => _syncOutages());
+
+    // Bildirimler: gelenler Duyurular'a kaydedilir; dokunulunca Duyurular açılır
+    // (panelden gelen → konusunun kategorisi, Firebase konsolundan gelen → Tümü).
+    _pushSub = ref.read(pushEventsProvider).incoming().listen(_onPush);
+    ref.listenManual(pushOpenRequestProvider, (_, request) {
+      if (request != null) _openAnnouncementsFromPush(request);
+    });
+    // Uygulama simgesindeki rozet = okunmamış duyuru sayısı.
+    ref.listenManual(
+      unreadAnnouncementsProvider,
+      (_, count) => unawaited(ref.read(systemBridgeProvider).setBadgeCount(count)),
+      fireImmediately: true,
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_collectDeliveredPushes());
+      unawaited(_handleInitialPush());
+    });
+  }
+
+  Future<void> _onPush(IncomingPush push) async {
+    await ref.read(pushInboxProvider.notifier).addAll([push.message]);
+    if (push.opened && mounted) ref.read(pushOpenRequestProvider.notifier).open(push.message.category);
+  }
+
+  Future<void> _handleInitialPush() async {
+    final push = await ref.read(pushEventsProvider).initialMessage();
+    if (push != null && mounted) await _onPush(push);
+  }
+
+  /// Uygulama kapalıyken gelip bildirim merkezinde duranları da Duyurular'a al.
+  Future<void> _collectDeliveredPushes() async {
+    final delivered = await ref.read(systemBridgeProvider).deliveredNotifications();
+    if (!mounted || delivered.isEmpty) return;
+    final messages = <PushMessage>[];
+    for (final n in delivered) {
+      final date = n['date'];
+      final data = n['data'];
+      final m = PushMessage.from(
+        title: n['title'] as String?,
+        body: n['body'] as String?,
+        sentAt: date is int ? DateTime.fromMillisecondsSinceEpoch(date) : DateTime.now(),
+        messageId: n['id'] as String?,
+        data: data is Map ? {for (final e in data.entries) '${e.key}': e.value} : const {},
+        tag: n['tag'] as String?,
+      );
+      if (m != null) messages.add(m);
+    }
+    await ref.read(pushInboxProvider.notifier).addAll(messages);
+  }
+
+  void _openAnnouncementsFromPush(PushOpenRequest request) {
+    ref.read(pushOpenRequestProvider.notifier).clear();
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    _scaffoldKey.currentState?.closeDrawer();
+    ref.read(directorySelectionProvider.notifier).showAnnouncements(request.category);
+    _select(AppTab.directory);
   }
 
   void _syncOutages() {
@@ -86,6 +148,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(_pushSub?.cancel());
     _tabFade.dispose();
     super.dispose();
   }
@@ -97,6 +160,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
       _syncNotifications();
       _syncWidget();
       _syncOutages();
+      unawaited(_collectDeliveredPushes());
     }
   }
 

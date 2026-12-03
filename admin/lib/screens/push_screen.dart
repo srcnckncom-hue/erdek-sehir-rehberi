@@ -16,6 +16,7 @@ const pushTopics = {
 String pushTopicForCategory(String? category) => switch (category) {
       'kesinti' => 'kesintiler',
       'etkinlik' || 'pazar' => 'etkinlikler',
+      'ulasim' => 'ulasim',
       _ => 'duyurular',
     };
 

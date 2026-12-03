@@ -8,6 +8,7 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 
 import '../../core/platform/device.dart';
 import '../../app/firebase_config.dart';
+import 'push_inbox.dart';
 
 /// Panelden gönderilen bildirimlerin konuları (FCM topic). Kullanıcı her birini
 /// Ayarlar › Bildirim konuları'ndan ayrı ayrı açar. Konu adları panel ve
@@ -33,7 +34,24 @@ abstract interface class PushService {
   Future<bool> setTopic(PushTopic topic, bool on);
 }
 
-class FirebasePushService implements PushService {
+/// Gelen bildirim; [opened] = kullanıcı bildirime dokunarak uygulamayı açtı.
+class IncomingPush {
+  const IncomingPush(this.message, {required this.opened});
+
+  final PushMessage message;
+  final bool opened;
+}
+
+/// Gelen bildirimleri dinleme (Duyurular'a kaydetmek, dokununca açmak için).
+abstract interface class PushEvents {
+  /// Uygulama açıkken gelenler (opened: false) ve arka plandan dokunulanlar (opened: true).
+  Stream<IncomingPush> incoming();
+
+  /// Uygulama kapalıyken bildirime dokunularak açıldıysa o bildirim.
+  Future<IncomingPush?> initialMessage();
+}
+
+class FirebasePushService implements PushService, PushEvents {
   FirebasePushService._();
 
   /// Firebase ayarı yoksa (config/GoogleService-Info.plist eklenmemişse)
@@ -56,6 +74,50 @@ class FirebasePushService implements PushService {
   }
 
   FirebaseMessaging get _messaging => FirebaseMessaging.instance;
+
+  static IncomingPush? _convert(RemoteMessage m, {required bool opened}) {
+    final message = PushMessage.from(
+      title: m.notification?.title,
+      body: m.notification?.body,
+      sentAt: m.sentTime ?? DateTime.now(),
+      messageId: m.messageId,
+      data: Map<String, Object?>.from(m.data),
+    );
+    return message == null ? null : IncomingPush(message, opened: opened);
+  }
+
+  @override
+  Stream<IncomingPush> incoming() {
+    final foreground = FirebaseMessaging.onMessage.map((m) => _convert(m, opened: false));
+    final opened = FirebaseMessaging.onMessageOpenedApp.map((m) => _convert(m, opened: true));
+    final controller = StreamController<IncomingPush>.broadcast();
+    final subs = <StreamSubscription<IncomingPush?>>[];
+    controller
+      ..onListen = () {
+        for (final s in [foreground, opened]) {
+          subs.add(s.listen((e) {
+            if (e != null) controller.add(e);
+          }));
+        }
+      }
+      ..onCancel = () async {
+        for (final s in subs) {
+          await s.cancel();
+        }
+        subs.clear();
+      };
+    return controller.stream;
+  }
+
+  @override
+  Future<IncomingPush?> initialMessage() async {
+    try {
+      final m = await _messaging.getInitialMessage();
+      return m == null ? null : _convert(m, opened: true);
+    } on Exception {
+      return null;
+    }
+  }
 
   @override
   Future<bool> setTopic(PushTopic topic, bool on) async {
@@ -92,6 +154,17 @@ class NoopPushService implements PushService {
     return true;
   }
 }
+
+class NoopPushEvents implements PushEvents {
+  @override
+  Stream<IncomingPush> incoming() => const Stream.empty();
+
+  @override
+  Future<IncomingPush?> initialMessage() async => null;
+}
+
+/// main() içinde FirebasePushService ile override edilir (ayarlıysa).
+final pushEventsProvider = Provider<PushEvents>((ref) => NoopPushEvents());
 
 /// main() içinde FirebasePushService ile override edilir (ayarlıysa).
 final pushServiceProvider = Provider<PushService>((ref) => NoopPushService());

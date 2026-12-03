@@ -2,6 +2,7 @@ enum AnnouncementCategory {
   outage('kesinti'),
   market('pazar'),
   event('etkinlik'),
+  transport('ulasim'),
   general('genel');
 
   const AnnouncementCategory(this.jsonValue);

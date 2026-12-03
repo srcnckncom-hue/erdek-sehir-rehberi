@@ -17,7 +17,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../ads/data/ads_repository.dart';
 import '../../ads/presentation/ad_slot.dart';
 import '../../announcements/data/announcements_repository.dart';
-import '../../announcements/data/announcements_seen.dart';
 import '../../announcements/domain/announcement.dart';
 import '../../appearance/appearance.dart';
 import '../../emergency/emergency_screen.dart';
@@ -52,7 +51,6 @@ import 'home_layout_screen.dart';
 import '../../erdekspor/erdekspor_screen.dart';
 import '../../explore/presentation/ataturk_screen.dart';
 import 'home_texts.dart';
-import 'today_card.dart';
 
 const _heroImage = AssetImage('assets/images/hero_erdek.jpg');
 
@@ -71,19 +69,13 @@ class HomeScreen extends ConsumerWidget {
     final pharmacy = ref.watch(pharmacyDataProvider);
     final prayer = ref.watch(prayerTimesProvider);
     final transport = ref.watch(transportDataProvider);
-    final announcements = ref.watch(announcementsProvider);
     final weather = ref.watch(currentWeatherProvider);
-    final lastSeen = ref.watch(announcementsLastSeenProvider);
     final placeCount = ref.watch(placesDataProvider).value?.data.places.length;
     final periodCount = ref.watch(historyDataProvider).value?.data.sections.length;
     final businessCount = ref.watch(businessesDataProvider).value?.data.businesses.length;
     final forecastDays = weather.value?.data.daily.length ?? 0;
 
-    final unread = announcements.value?.data
-            .activeAt(now)
-            .where((a) => lastSeen == null || a.publishedAt.isAfter(lastSeen))
-            .length ??
-        0;
+    final unread = ref.watch(unreadAnnouncementsProvider);
     final showSampleBanner = [pharmacy.value, prayer.value, transport.value]
         .any((r) => r?.isSample ?? false);
 
@@ -126,16 +118,6 @@ class HomeScreen extends ConsumerWidget {
               InfoBanner(icon: AppIcons.info, message: l10n.sampleDataBanner),
             ],
             const SizedBox(height: AppSpacing.section),
-            // Erdek'te bugün: hava, deniz, nöbetçi eczane, pazar, etkinlik, kesinti (verisi olan satırlar)
-            TodayCard(
-              onWeather: () => openWeather(context),
-              onSea: () => openWeather(context, tab: WeatherTab.sea),
-              onPharmacy: () => onOpenTab(AppTab.pharmacy),
-              onMarkets: () => openMarkets(context, onOpenAnnouncements: () => _openAnnouncements(ref, AnnouncementCategory.market)),
-              onEvents: () => openEvents(context, onOpenAnnouncements: () => _openAnnouncements(ref, AnnouncementCategory.event)),
-              onOutages: () => openOutages(context, onOpenAnnouncements: () => _openAnnouncements(ref, AnnouncementCategory.outage)),
-              onAtaturk: () => openAtaturk(context),
-            ),
             SectionHeader(
               title: l10n.quickActionsTitle,
               actionLabel: l10n.seeAll,
@@ -363,7 +345,8 @@ class HomeScreen extends ConsumerWidget {
         icon: AppIcons.cityBus,
         label: AppLocalizations.of(context).actionBusTimes,
         tone: context.palette.mint,
-        onTap: () => _openTransport(ref, TransportMode.city),
+        // Erdek ⇄ Bandırma otobüsleri (şehir içi hatlar Ulaşım › Şehir İçi'nde).
+        onTap: () => _openTransport(ref, TransportMode.bus),
       );
 
   List<Widget> _chips(BuildContext context, WidgetRef ref) {

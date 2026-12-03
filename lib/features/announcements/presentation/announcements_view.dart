@@ -83,6 +83,7 @@ class AnnouncementCard extends StatelessWidget {
         AnnouncementCategory.outage => AppIcons.outage,
         AnnouncementCategory.market => AppIcons.market,
         AnnouncementCategory.event => AppIcons.event,
+        AnnouncementCategory.transport => AppIcons.ferry,
         AnnouncementCategory.general => AppIcons.announcements,
       };
 
@@ -90,6 +91,7 @@ class AnnouncementCard extends StatelessWidget {
         AnnouncementCategory.outage => p.iconCrimson,
         AnnouncementCategory.market => p.iconPurple,
         AnnouncementCategory.event => p.iconOrange,
+        AnnouncementCategory.transport => p.aqua.foreground,
         AnnouncementCategory.general => p.iconBlue,
       };
 

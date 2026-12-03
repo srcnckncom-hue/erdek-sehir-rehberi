@@ -142,7 +142,7 @@
   "segmentContacts": "Phones",
   "segmentAnnouncements": "Announcements",
   "filterAll": "All",
-  "categoryName": "{category, select, kesinti{Outage} pazar{Market} etkinlik{Event} other{General}}",
+  "categoryName": "{category, select, kesinti{Outage} pazar{Market} etkinlik{Event} ulasim{Transport} other{General}}",
   "newBadge": "New",
   "noAnnouncementsTitle": "No announcements right now",
   "noAnnouncementsMessage": "Water/power outages, market days and events will appear here.",
