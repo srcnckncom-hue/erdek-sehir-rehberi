@@ -30,7 +30,7 @@ class PushMessage {
   /// Bildirim gelen ham alanlardan. Başlık ve metin yoksa (sessiz bildirim) null.
   ///
   /// [data]: FCM data alanları (panel: source, topic, category).
-  /// [tag]: Android bildirim etiketi ("erdek_<konu>_<zaman>"); data'ya erişilemeyen
+  /// [tag]: Android bildirim etiketi (`erdek_<konu>_<zaman>`); data'ya erişilemeyen
   /// bildirim merkezinden okurken konu buradan bulunur.
   static PushMessage? from({
     required String? title,
