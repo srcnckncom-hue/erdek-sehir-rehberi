@@ -73,5 +73,10 @@
 	<!-- Firebase: kullanıcı "Önemli duyurular"ı açana kadar FCM kimliği üretilmez. -->
 	<key>FirebaseMessagingAutoInitEnabled</key>
 	<false/>
+	<!-- Panel bildirimi geldiğinde (uygulama arka plandayken) "ulaştı" kaydı için kısa uyanma. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 </dict>
 </plist>

@@ -112,3 +112,47 @@ abstract final class TrDate {
     return '${two(d.day)}.${two(d.month)}.${d.year}';
   }
 }
+
+/// send-push yanıtı.
+class PushSendResult {
+  const PushSendResult({
+    required this.id,
+    required this.targetAndroid,
+    required this.targetIos,
+    required this.sentAndroid,
+    required this.sentIos,
+    required this.failedAndroid,
+    required this.failedIos,
+    required this.removed,
+    required this.legacy,
+  });
+
+  factory PushSendResult.fromJson(Map<String, dynamic> j) {
+    int n(Object? m, String k) => m is Map<String, dynamic> ? (m[k] as num?)?.toInt() ?? 0 : 0;
+    return PushSendResult(
+      id: (j['id'] as num?)?.toInt(),
+      targetAndroid: n(j['target'], 'android'),
+      targetIos: n(j['target'], 'ios'),
+      sentAndroid: n(j['sent'], 'android'),
+      sentIos: n(j['sent'], 'ios'),
+      failedAndroid: n(j['failed'], 'android'),
+      failedIos: n(j['failed'], 'ios'),
+      removed: (j['removed'] as num?)?.toInt() ?? 0,
+      legacy: j['legacy'] as bool?,
+    );
+  }
+
+  final int? id;
+  final int targetAndroid;
+  final int targetIos;
+  final int sentAndroid;
+  final int sentIos;
+  final int failedAndroid;
+  final int failedIos;
+
+  /// FCM "artık yok" dediği için listeden düşen cihaz.
+  final int removed;
+
+  /// Eski sürümlere (konu) gönderim: true başarılı, false hata, null yapılmadı.
+  final bool? legacy;
+}

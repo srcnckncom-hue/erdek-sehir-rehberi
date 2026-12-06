@@ -1,0 +1,46 @@
+# Admin panelini (Flutter Web) PR'larda ve main dışı dallarda kontrol eder:
+# flutter analyze + derleme. Yayın yalnızca main'de pages-deploy.yml ile olur.
+name: admin-ci
+
+on:
+  pull_request:
+    paths:
+      - 'admin/**'
+      - '.github/workflows/admin-ci.yml'
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'admin/**'
+      - '.github/workflows/admin-ci.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: admin-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Admin panel – analyze & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          cache: true
+      - name: Analyze
+        working-directory: admin
+        run: |
+          flutter pub get
+          flutter analyze
+      - name: Build (sahte Supabase ayarıyla)
+        working-directory: admin
+        run: |
+          flutter build web --release --base-href "/erdek-sehir-rehberi/admin/" \
+            --dart-define=SUPABASE_URL=https://example.supabase.co \
+            --dart-define=SUPABASE_ANON_KEY=ci

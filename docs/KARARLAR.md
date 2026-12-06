@@ -388,3 +388,18 @@
 - Tanıtımı önceki sürümde geçmiş ama seçim yapmamış kullanıcıya uygulama açılışında bir kez aynı pencere (AppShell).
 - Yerel bildirim izinleri (vakit, sefer hatırlatma) artık rozet izniyle birlikte isteniyor (badge: true) — uygulama simgesi rozeti için gerekli.
 - r51b: Codemagic TestFlight yüklemesi "Invalid Pre-Release Train. The train version '1.0.0' is closed" (90186) ile durdu → 1.0 sürümü onaylanınca/incelemeye girince o sürüme yeni derleme eklenemez. pubspec.yaml version 1.0.0+1 → 1.1.0+1 (derleme numarasını fastlane TestFlight'taki en sondan +1 verir). Her yeni App Store sürümünde sürüm adı artırılmalı.
+
+## r52 — Bildirim güvenilirliği, Android/iOS istatistikleri, siyah-beyaz panel (06.12.2026)
+
+- Kullanıcı: "bildirimler bazen gidiyor bazen gitmiyor; kaç Android, kaç iOS cihaza ulaştığını görmeliyiz; paneli düzelt, dashboard, siyah-beyaz modern".
+- Bulunan nedenler:
+  1. ANDROID: `firebase_config.dart` `_androidAppId/_androidApiKey` boş → Android'de Firebase hiç başlamıyor, panel bildirimi Android'e hiç gitmiyor. Değerler Firebase konsolundan girilmeli (kullanıcı yapar; gizli değil).
+  2. iOS ilk açılış: `setTopic` APNs anahtarını yalnız 5 sn bekliyor, gelmezse abonelik hatası "izin yok" sayılıyor ve `enableAllOnFirstRun` TÜM konuları kalıcı olarak kapalı kaydediyordu → izin vermiş kullanıcı hiç bildirim almıyordu.
+  3. FCM konu gönderimi kaç cihaza gittiğini söylemiyor; panel "gönderildi" deyip gerçekte kimseye ulaşmayabiliyordu.
+- Çözüm:
+  - supabase/migrations/0015_push_devices.sql: push_devices (token, platform, konular, sürüm, dil, enabled), push_receipts (push_id, md5(token), platform, received/opened), push_log'a sayı sütunları. Uygulama yalnız `register_push_device` ve `push_receipt` (anon) çağırır; panel `admin_push_overview/list/audience` (is_admin).
+  - send-push: kayıtlı cihazlara tek tek (25 eşzamanlı, geçici hatada 1 tekrar), Android/iOS gönderildi/başarısız sayısı; UNREGISTERED/SENDER_ID_MISMATCH → cihaz devre dışı. Eski sürümler için konuya bir kez ("legacy", panelden kapatılabilir). Ortak anahtar `erdek_<konu>_<push_id>` (Android tag + apns-collapse-id) → iki yoldan gelse de tek bildirim. data.push_id, android.priority HIGH, aps content-available.
+  - Uygulama: `setTopic` artık yalnız izin ister (abonelik hatası konuyu kapatmaz). `PushDeviceSync.sync` (FirebasePushService): APNs için ~20 sn bekler, cihazı kaydeder, sonra FCM konularından çıkar; kayıt olmazsa eski yöntem (konu aboneliği). Her açılışta ve konu değişince; onTokenRefresh'te tekrar. Ulaştı: onMessage, arka plan işleyici (`firebaseMessagingBackgroundHandler`, Android + iOS askıda), açılışta bildirim merkezindekiler; açıldı: onMessageOpenedApp/getInitialMessage. Info.plist UIBackgroundModes remote-notification.
+  - Onarım (bir kez, Hive `push_repair_r52`): bildirim izni VERİLMİŞ ve dört konunun dördü de kapalıysa hepsi açılır (2. hatadan etkilenenler). Bilinçli olarak hepsini kapatan kullanıcı da bir kez etkilenir — kabul edildi.
+  - Panel: siyah-beyaz tema (AdminColors eski adlar korunarak siyah), yeni "Genel Bakış" (kayıtlı cihaz, 7 gün aktif, 30 gün bildirim, reklam gösterimi; platform dağılımı, son 14 gün ulaştı/açıldı grafiği, konulara göre aboneler, sürüm dağılımı, son bildirimler). Bildirim Gönder: konu başına kayıtlı cihaz sayısı, gönderim sonrası Android/iOS sonuç penceresi, her bildirimde gönderildi/ulaştı/açıldı/hata. admin-ci.yml: PR'da admin analyze + build.
+- Yapılacak (kullanıcı): 0015'i çalıştır, send-push'u güncelle, Android Firebase değerlerini gir, uygulamanın yeni sürümünü yayınla.

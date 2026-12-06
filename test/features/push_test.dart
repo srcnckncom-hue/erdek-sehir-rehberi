@@ -1,3 +1,4 @@
+import 'package:erdek_rehberi/features/push/push_registry.dart';
 import 'package:erdek_rehberi/features/push/push_service.dart';
 import 'package:erdek_rehberi/features/push/push_topics_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,11 +12,12 @@ class _DeniedPush implements PushService {
   Future<bool> setTopic(PushTopic topic, bool on) async => !on;
 }
 
-ProviderContainer _container(PushService service, PushPrefsStore prefs) {
+ProviderContainer _container(PushService service, PushPrefsStore prefs, [PushDeviceSync? sync]) {
   final c = ProviderContainer(
     overrides: [
       pushServiceProvider.overrideWithValue(service),
       pushPrefsStoreProvider.overrideWithValue(prefs),
+      if (sync != null) pushDeviceSyncProvider.overrideWithValue(sync),
     ],
   );
   addTearDown(c.dispose);
@@ -63,6 +65,60 @@ void main() {
     await c.read(pushTopicsProvider.notifier).refresh();
     expect(service.calls.map((e) => e.$1).toSet(), {PushTopic.general, PushTopic.outages, PushTopic.transport});
     expect(prefs.values[PushTopic.outages], isTrue);
+  });
+
+  test('konu değişince ve açılışta cihaz kaydı güncellenir', () async {
+    final sync = NoopPushDeviceSync();
+    final c = _container(NoopPushService(), MemoryPushPrefsStore(), sync);
+    await c.read(pushTopicsProvider.notifier).setEnabled(PushTopic.outages, true);
+    await Future<void>.delayed(Duration.zero);
+    expect(sync.synced.last, {PushTopic.outages});
+    await c.read(pushTopicsProvider.notifier).refresh();
+    expect(sync.synced.last, {PushTopic.outages});
+  });
+
+  test('ilk açılış hatası onarılır: izin var ama dört konu da kapalıysa hepsi açılır (bir kez)', () async {
+    final sync = NoopPushDeviceSync()..granted = true;
+    final prefs = MemoryPushPrefsStore();
+    for (final t in PushTopic.values) {
+      prefs.values[t] = false;
+    }
+    final c = _container(NoopPushService(), prefs, sync);
+    await c.read(pushTopicsProvider.notifier).refresh();
+    expect(c.read(pushTopicsProvider), PushTopic.values.toSet());
+    expect(prefs.values.values.every((v) => v), isTrue);
+    expect(prefs.repairDone, isTrue);
+
+    // Kullanıcı sonra hepsini kapatırsa bir daha dokunulmaz.
+    for (final t in PushTopic.values) {
+      await c.read(pushTopicsProvider.notifier).setEnabled(t, false);
+    }
+    await c.read(pushTopicsProvider.notifier).refresh();
+    expect(c.read(pushTopicsProvider), isEmpty);
+  });
+
+  test('izin yoksa onarım yapılmaz', () async {
+    final prefs = MemoryPushPrefsStore();
+    for (final t in PushTopic.values) {
+      prefs.values[t] = false;
+    }
+    final c = _container(NoopPushService(), prefs, NoopPushDeviceSync());
+    await c.read(pushTopicsProvider.notifier).refresh();
+    expect(c.read(pushTopicsProvider), isEmpty);
+  });
+
+  test('bildirim numarası data ya da Android etiketinden okunur', () {
+    expect(PushRegistry.pushIdOf({'push_id': '42'}), 42);
+    expect(PushRegistry.pushIdOf(const {}, tag: 'erdek_kesintiler_17'), 17);
+    // Eski etiket: üçüncü parça zaman damgası → sayılmaz.
+    expect(PushRegistry.pushIdOf(const {}, tag: 'erdek_duyurular_1764770000000'), isNull);
+    expect(PushRegistry.pushIdOf(const {}), isNull);
+  });
+
+  test('örnek ayarlarla ağa çıkılmaz', () async {
+    final r = PushRegistry(supabaseUrl: 'https://example.supabase.co', apiKey: 'x');
+    expect(r.isConfigured, isFalse);
+    expect(await r.register(token: 't' * 30, platform: 'ios', topics: const ['duyurular']), isFalse);
   });
 
   testWidgets('bildirim konuları sayfası: anahtar dokununca açılır', (tester) async {

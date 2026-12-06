@@ -36,7 +36,10 @@ Future<void> main() async {
   final l10n = lookupAppLocalizations(localeStore.load());
 
   // Önemli duyuru bildirimleri (Firebase ayarlıysa). Ayarlı değilse null.
-  final push = await FirebasePushService.initialize();
+  final push = await FirebasePushService.initialize(
+    appVersion: ChannelSystemBridge().appVersion,
+    locale: () => localeStore.load().languageCode,
+  );
 
   // Logo parçaları çözülmeden ilk kare çizilmesin (animasyon takılmadan başlar).
   await _precacheLogo();
@@ -58,6 +61,7 @@ Future<void> main() async {
         if (push != null) ...[
           pushServiceProvider.overrideWithValue(push),
           pushEventsProvider.overrideWithValue(push),
+          pushDeviceSyncProvider.overrideWithValue(push),
           pushAvailableProvider.overrideWithValue(true),
         ],
         prayerNotificationSettingsStoreProvider.overrideWithValue(

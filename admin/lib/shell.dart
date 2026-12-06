@@ -17,6 +17,7 @@ import 'content/stories_editor.dart';
 import 'content/trips_editor.dart';
 import 'content/transport_editor.dart';
 import 'screens/ads_screen.dart';
+import 'screens/dashboard_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/push_screen.dart';
 import 'theme.dart';
@@ -27,7 +28,8 @@ class _Section {
 
   final IconData icon;
   final String label;
-  final Widget Function(Api api) build;
+  /// [open]: başka bir bölümü adıyla açar (Genel Bakış'taki kısayollar için).
+  final Widget Function(Api api, ValueChanged<String> open) build;
 }
 
 /// Kenar çubuğundaki grup ("Genel", "Rehber", "Keşfet").
@@ -39,28 +41,31 @@ class _Group {
 }
 
 final _groups = <_Group>[
+  _Group('Panel', [
+    _Section(Icons.space_dashboard_outlined, 'Genel Bakış', (api, open) => DashboardScreen(api: api, onOpenSection: open)),
+  ]),
   _Group('Genel', [
-    _Section(Icons.campaign_outlined, 'Reklamlar', (api) => AdsScreen(api: api)),
-    _Section(Icons.notifications_outlined, 'Duyurular', (api) => AnnouncementsEditor(api: api)),
-    _Section(Icons.amp_stories_outlined, 'Hikâyeler', (api) => StoriesEditor(api: api)),
-    _Section(Icons.event_outlined, 'Etkinlikler', (api) => EventsEditor(api: api)),
-    _Section(Icons.send_outlined, 'Bildirim Gönder', (api) => PushScreen(api: api)),
-    _Section(Icons.share_outlined, 'Sosyal Medya', (api) => SocialEditor(api: api)),
-    _Section(Icons.wallpaper_outlined, 'Görünüm', (api) => AppearanceEditor(api: api)),
+    _Section(Icons.campaign_outlined, 'Reklamlar', (api, _) => AdsScreen(api: api)),
+    _Section(Icons.notifications_outlined, 'Duyurular', (api, _) => AnnouncementsEditor(api: api)),
+    _Section(Icons.amp_stories_outlined, 'Hikâyeler', (api, _) => StoriesEditor(api: api)),
+    _Section(Icons.event_outlined, 'Etkinlikler', (api, _) => EventsEditor(api: api)),
+    _Section(Icons.send_outlined, 'Bildirim Gönder', (api, _) => PushScreen(api: api)),
+    _Section(Icons.share_outlined, 'Sosyal Medya', (api, _) => SocialEditor(api: api)),
+    _Section(Icons.wallpaper_outlined, 'Görünüm', (api, _) => AppearanceEditor(api: api)),
   ]),
   _Group('Şehir Rehberi', [
-    _Section(Icons.local_pharmacy_outlined, 'Nöbetçi Eczane', (api) => PharmacyEditor(api: api)),
-    _Section(Icons.bolt_outlined, 'Kesintiler', (api) => OutagesEditor(api: api)),
-    _Section(Icons.storefront_outlined, 'Semt Pazarları', (api) => MarketsEditor(api: api)),
-    _Section(Icons.layers_outlined, 'Harita Katmanları', (api) => ServicesEditor(api: api)),
-    _Section(Icons.phone_outlined, 'Telefonlar', (api) => ContactsEditor(api: api)),
-    _Section(Icons.directions_boat_outlined, 'Ulaşım', (api) => TransportEditor(api: api)),
+    _Section(Icons.local_pharmacy_outlined, 'Nöbetçi Eczane', (api, _) => PharmacyEditor(api: api)),
+    _Section(Icons.bolt_outlined, 'Kesintiler', (api, _) => OutagesEditor(api: api)),
+    _Section(Icons.storefront_outlined, 'Semt Pazarları', (api, _) => MarketsEditor(api: api)),
+    _Section(Icons.layers_outlined, 'Harita Katmanları', (api, _) => ServicesEditor(api: api)),
+    _Section(Icons.phone_outlined, 'Telefonlar', (api, _) => ContactsEditor(api: api)),
+    _Section(Icons.directions_boat_outlined, 'Ulaşım', (api, _) => TransportEditor(api: api)),
   ]),
   _Group('Keşfet', [
-    _Section(Icons.storefront_outlined, 'İşletmeler', (api) => BusinessesEditor(api: api)),
-    _Section(Icons.map_outlined, 'Gezilecek Yerler', (api) => PlacesEditor(api: api)),
-    _Section(Icons.route_outlined, 'Gezi Rotaları', (api) => TripsEditor(api: api)),
-    _Section(Icons.history_edu_outlined, 'Erdek Tarihi', (api) => HistoryEditor(api: api)),
+    _Section(Icons.storefront_outlined, 'İşletmeler', (api, _) => BusinessesEditor(api: api)),
+    _Section(Icons.map_outlined, 'Gezilecek Yerler', (api, _) => PlacesEditor(api: api)),
+    _Section(Icons.route_outlined, 'Gezi Rotaları', (api, _) => TripsEditor(api: api)),
+    _Section(Icons.history_edu_outlined, 'Erdek Tarihi', (api, _) => HistoryEditor(api: api)),
   ]),
 ];
 
@@ -87,6 +92,11 @@ class _AdminShellState extends State<AdminShell> {
     );
   }
 
+  void _openByLabel(String label) {
+    final i = _sections.indexWhere((s) => s.label == label);
+    if (i >= 0) setState(() => _index = i);
+  }
+
   Widget _sidebar({required bool closeOnSelect}) => _Sidebar(
         selected: _index,
         email: widget.api.email,
@@ -100,7 +110,7 @@ class _AdminShellState extends State<AdminShell> {
   @override
   Widget build(BuildContext context) {
     // Bölüm değişince sayfa sıfırdan kurulur (kaydedilmemiş değişiklik kaybolur).
-    final page = KeyedSubtree(key: ValueKey(_index), child: _sections[_index].build(widget.api));
+    final page = KeyedSubtree(key: ValueKey(_index), child: _sections[_index].build(widget.api, _openByLabel));
     final wide = MediaQuery.sizeOf(context).width >= 900;
     if (wide) {
       return Scaffold(
@@ -185,11 +195,20 @@ class _Sidebar extends StatelessWidget {
               child: Row(
                 children: [
                   Container(
-                    width: 48,
-                    height: 48,
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                    child: Image.asset('assets/logo_emblem.png'),
+                    width: 40,
+                    height: 40,
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+                    child: ColorFiltered(
+                      // Siyah-beyaz panelde logo da gri tonlu.
+                      colorFilter: const ColorFilter.matrix(<double>[
+                        0.2126, 0.7152, 0.0722, 0, 0,
+                        0.2126, 0.7152, 0.0722, 0, 0,
+                        0.2126, 0.7152, 0.0722, 0, 0,
+                        0, 0, 0, 1, 0,
+                      ]),
+                      child: Image.asset('assets/logo_emblem.png'),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   const Expanded(
@@ -198,7 +217,12 @@ class _Sidebar extends StatelessWidget {
                       children: [
                         Text(
                           'Erdek Rehberi',
-                          style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
                         ),
                         Text('Yönetim Paneli', style: TextStyle(color: AdminColors.sidebarMuted, fontSize: 12)),
                       ],
@@ -208,7 +232,7 @@ class _Sidebar extends StatelessWidget {
               ),
             ),
             Expanded(child: ListView(padding: EdgeInsets.zero, children: children)),
-            const Divider(color: Color(0x33FFFFFF)),
+            const Divider(color: Color(0x22FFFFFF)),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 12, 16),
               child: Row(
@@ -251,25 +275,25 @@ class _SidebarItem extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
         child: Material(
-          color: selected ? AdminColors.blue : Colors.transparent,
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          color: selected ? Colors.white : Colors.transparent,
+          borderRadius: const BorderRadius.all(Radius.circular(10)),
           child: InkWell(
             onTap: onTap,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
+            borderRadius: const BorderRadius.all(Radius.circular(10)),
             hoverColor: const Color(0x14FFFFFF),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Row(
                 children: [
-                  Icon(icon, size: 20, color: selected ? Colors.white : AdminColors.sidebarMuted),
+                  Icon(icon, size: 19, color: selected ? AdminColors.ink : AdminColors.sidebarMuted),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       label,
                       style: TextStyle(
-                        color: selected ? Colors.white : const Color(0xFFD5DCE6),
+                        color: selected ? AdminColors.ink : const Color(0xFFD4D4D4),
                         fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                        fontSize: 14,
+                        fontSize: 13.5,
                       ),
                     ),
                   ),

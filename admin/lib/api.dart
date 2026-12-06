@@ -216,33 +216,64 @@ class Api {
   }
 
   // ─── Bildirim (send-push Edge Function) ──────────────────────────────
-  /// "Önemli duyurular"ı açan herkese anlık bildirim gönderir.
-  Future<void> sendPush({required String title, required String body, String topic = 'duyurular'}) async {
+  /// Seçilen konuyu açan herkese anlık bildirim gönderir. Sonuçta Android/iOS
+  /// için gönderilen ve başarısız sayıları döner (0015_push_devices.sql).
+  /// [legacy]: eski uygulama sürümlerine (kendini kaydetmemiş cihazlar) de gönder.
+  Future<PushSendResult> sendPush({
+    required String title,
+    required String body,
+    String topic = 'duyurular',
+    bool legacy = true,
+  }) async {
     final res = await http.post(
       Uri.parse('$base/functions/v1/send-push'),
       headers: await _headers(),
-      body: jsonEncode({'title': title, 'body': body, 'topic': topic}),
+      body: jsonEncode({'title': title, 'body': body, 'topic': topic, 'legacy': legacy}),
     );
     if (res.statusCode == 404) {
       throw ApiException('send-push fonksiyonu kurulmamış (docs/BILDIRIM_GONDER.md).');
     }
+    Map<String, dynamic> j = const {};
+    try {
+      j = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+    } catch (_) {
+      // gövde JSON değil
+    }
     if (res.statusCode < 200 || res.statusCode >= 300) {
-      var message = 'Gönderilemedi (${res.statusCode})';
-      try {
-        final j = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
-        message = (j['error'] ?? j['message'] ?? message).toString();
-      } catch (_) {
-        // gövde JSON değil
-      }
-      throw ApiException(message);
+      throw ApiException((j['error'] ?? j['message'] ?? 'Gönderilemedi (${res.statusCode})').toString());
+    }
+    return PushSendResult.fromJson(j);
+  }
+
+  /// Son gönderilen bildirimler (yeniden eskiye), Android/iOS sayılarıyla.
+  /// 0015 çalıştırılmamışsa eski tablodan (sayısız) okur.
+  Future<List<Map<String, dynamic>>> pushLog({int limit = 20}) async {
+    try {
+      return [
+        for (final row in (await _rpc('admin_push_list', {'p_limit': limit}) as List<dynamic>? ?? const []))
+          row as Map<String, dynamic>,
+      ];
+    } on ApiException {
+      return [
+        for (final row in await _get('push_log?select=*&order=sent_at.desc&limit=$limit')) row as Map<String, dynamic>,
+      ];
     }
   }
 
-  /// Son gönderilen bildirimler (yeniden eskiye).
-  Future<List<Map<String, dynamic>>> pushLog({int limit = 20}) async => [
-        for (final row in await _get('push_log?select=*&order=sent_at.desc&limit=$limit'))
-          row as Map<String, dynamic>,
-      ];
+  /// Konuyu açık tutan kayıtlı cihaz sayısı ({android, ios}); bilinmiyorsa null.
+  Future<Map<String, int>?> pushAudience(String topic) async {
+    try {
+      final j = await _rpc('admin_push_audience', {'p_topic': topic}) as Map<String, dynamic>?;
+      if (j == null) return null;
+      return {'android': (j['android'] as num?)?.toInt() ?? 0, 'ios': (j['ios'] as num?)?.toInt() ?? 0};
+    } on ApiException {
+      return null;
+    }
+  }
+
+  /// Genel Bakış: cihazlar, konular, son 14 gün (admin_push_overview).
+  Future<Map<String, dynamic>> pushOverview() async =>
+      await _rpc('admin_push_overview') as Map<String, dynamic>? ?? const {};
 
   // ─── Storage ─────────────────────────────────────────────────────────
   /// Görseli yükler, kovadaki yolunu döndürür.
