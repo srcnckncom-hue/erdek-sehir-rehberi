@@ -90,6 +90,11 @@ class FirebasePushService implements PushService, PushEvents, PushDeviceSync {
       FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
       final service = FirebasePushService._(registry ?? PushRegistry(), appVersion, locale);
       // Anahtar yenilenince (uygulama yeniden kuruldu, Firebase değiştirdi) kaydı tazele.
+      // getToken/onTokenRefresh firebase_messaging 17'de "eskimiş" işaretli; yerine
+      // gelen register()/onRegistered Firebase Installation ID döndürüyor ve FCM
+      // HTTP v1 "token" hedefiyle kullanılamıyor. send-push token'a gönderdiği için
+      // (çalışmaya devam eden) eski API bilerek kullanılıyor.
+      // ignore: deprecated_member_use
       FirebaseMessaging.instance.onTokenRefresh.listen((token) {
         service._token = token;
         final last = service._lastTopics;
@@ -267,6 +272,7 @@ class FirebasePushService implements PushService, PushEvents, PushDeviceSync {
         }
         if (await _messaging.getAPNSToken() == null) return null;
       }
+      // ignore: deprecated_member_use
       return _token = await _messaging.getToken();
     } on Exception catch (e) {
       debugPrint('Bildirim anahtarı alınamadı: $e');
@@ -314,6 +320,7 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   if (pushId == null || options == null) return;
   try {
     if (Firebase.apps.isEmpty) await Firebase.initializeApp(options: options);
+    // ignore: deprecated_member_use
     final token = await FirebaseMessaging.instance.getToken();
     if (token == null) return;
     await PushRegistry().receipt(
