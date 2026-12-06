@@ -20,6 +20,8 @@ alter table public.push_log enable row level security;
 
 revoke all on public.push_log from anon, authenticated;
 grant select on public.push_log to authenticated;
+-- send-push (service_role) yazar; yeni projelerde bu izin otomatik verilmiyor.
+grant select, insert, update, delete on public.push_log to service_role;
 
 drop policy if exists push_log_admin_select on public.push_log;
 create policy push_log_admin_select on public.push_log for select to authenticated
