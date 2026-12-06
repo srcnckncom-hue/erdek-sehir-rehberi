@@ -113,15 +113,18 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     for (final n in delivered) {
       final date = n['date'];
       final data = n['data'];
+      final Map<String, Object?> fields = data is Map ? {for (final e in data.entries) '${e.key}': e.value} : const {};
       final m = PushMessage.from(
         title: n['title'] as String?,
         body: n['body'] as String?,
         sentAt: date is int ? DateTime.fromMillisecondsSinceEpoch(date) : DateTime.now(),
         messageId: n['id'] as String?,
-        data: data is Map ? {for (final e in data.entries) '${e.key}': e.value} : const {},
+        data: fields,
         tag: n['tag'] as String?,
       );
       if (m != null) messages.add(m);
+      // Panel istatistiği: uygulama kapalıyken gelip bildirim merkezinde duran → "ulaştı".
+      unawaited(ref.read(pushDeviceSyncProvider).report(data: fields, tag: n['tag'] as String?, opened: false));
     }
     await ref.read(pushInboxProvider.notifier).addAll(messages);
   }
