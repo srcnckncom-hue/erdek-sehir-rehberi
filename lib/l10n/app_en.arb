@@ -681,5 +681,23 @@
   "radarNote": "Live rain map from radar and satellite data, updated every 10 minutes. Use the slider for the past hour and the next 2 hours, or tap ▶ to watch the clouds move.",
   "radarAttribution": "Rain map: Rainbow Weather (rainbow.ai)",
   "feelsLike": "Feels like {value}°",
-  "forecastRowFeelsLike": "Feels like"
+  "forecastRowFeelsLike": "Feels like",
+  "updateRequiredTitle": "Update required",
+  "updateRequiredBody": "This version of the app is no longer supported. Please update to the latest version to continue.",
+  "updateAvailableTitle": "A new version is available",
+  "updateAvailableBody": "A new version of the app is available. We recommend updating for new features and fixes.",
+  "updateVersions": "Your version: {current} · Latest: {latest}",
+  "@updateVersions": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Update now",
+  "updateLater": "Later",
+  "updateStoreError": "Could not open the store. Search for \"Erdek Şehir Rehberi\" in the App Store / Google Play to update."
 }

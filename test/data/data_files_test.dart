@@ -12,6 +12,7 @@ import 'package:erdek_rehberi/features/markets/markets.dart';
 import 'package:erdek_rehberi/features/outages/outages.dart';
 import 'package:erdek_rehberi/features/services/services.dart';
 import 'package:erdek_rehberi/features/trips/trips.dart';
+import 'package:erdek_rehberi/features/update/app_update.dart';
 import 'package:erdek_rehberi/features/pharmacy/domain/pharmacy.dart';
 import 'package:erdek_rehberi/features/prayer/domain/prayer_times.dart';
 import 'package:erdek_rehberi/features/sea/sea.dart';
@@ -92,6 +93,10 @@ void main() {
 
   test('appearance.json', () {
     _load('appearance.json', AppearanceData.fromJson);
+  });
+
+  test('app_config.json', () {
+    _load('app_config.json', AppUpdateConfig.fromJson);
   });
 
   test('events.json', () {

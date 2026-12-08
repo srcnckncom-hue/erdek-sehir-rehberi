@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
 import '../l10n/app_localizations.dart';
+import '../features/update/app_update.dart';
 import 'launch/launch_gate.dart';
 import 'providers.dart';
 
@@ -29,7 +30,8 @@ class ErdekApp extends ConsumerWidget {
       // Varsayılan AÇIK; kullanıcı ☰ menüden Koyu / Telefonla aynı seçebilir.
       themeMode: ref.watch(themeModeProvider),
       // Açılış animasyonu → (ilk açılışta) tanıtım → ana iskelet.
-      home: const LaunchGate(),
+      // UpdateGate: panelden "en düşük sürüm" ayarlıysa eski sürümü kilitler.
+      home: const UpdateGate(child: LaunchGate()),
     );
   }
 }

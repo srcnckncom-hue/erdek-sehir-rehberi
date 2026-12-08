@@ -22,6 +22,7 @@ DATA = ROOT / "data"
 FILES = [
     "pharmacy", "prayer_times", "transport", "contacts", "announcements", "places", "history",
     "businesses", "social", "sea", "stories", "appearance", "events", "outages", "markets", "trips", "services",
+    "app_config",
 ]
 
 errors: list[str] = []
@@ -162,6 +163,16 @@ def check_sea(d):
         err("sea", f"aynı gün iki kez: {x}")
 
 
+def check_app_config(d):
+    def ver(v):
+        return tuple(int(x) for x in v.split(".")) if v else None
+    for plat in ("ios", "android"):
+        p = d.get(plat) or {}
+        lo, hi = ver(p.get("minVersion", "")), ver(p.get("latestVersion", ""))
+        if lo and hi and lo > hi:
+            err("app_config", f"{plat}: en düşük sürüm ({p['minVersion']}) güncel sürümden ({p['latestVersion']}) büyük olamaz")
+
+
 CHECKS = {
     "pharmacy": check_pharmacy,
     "prayer_times": check_prayer,
@@ -175,6 +186,7 @@ CHECKS = {
     "sea": check_sea,
     "stories": check_stories,
     "appearance": lambda d: None,
+    "app_config": lambda d: check_app_config(d),
     "events": check_events,
     "outages": check_outages,
     "markets": check_markets,

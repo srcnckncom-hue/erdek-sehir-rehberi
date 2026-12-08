@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "isSample": false,
+  "updatedAt": "2026-12-08T09:45:00+03:00",
+  "source": "Panelden eklenir (Uygulama Güncelleme)",
+  "data": {
+    "ios": { "minVersion": "", "latestVersion": "" },
+    "android": { "minVersion": "", "latestVersion": "" },
+    "title": "",
+    "message": ""
+  }
+}
