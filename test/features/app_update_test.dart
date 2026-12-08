@@ -15,11 +15,11 @@ Widget _app({required String? version, required AppUpdateConfig config}) => Prov
           ),
         ),
       ],
-      child: MaterialApp(
-        locale: const Locale('tr'),
-        supportedLocales: const [Locale('tr')],
+      child: const MaterialApp(
+        locale: Locale('tr'),
+        supportedLocales: [Locale('tr')],
         localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
-        home: const UpdateGate(child: Scaffold(body: Text('ana sayfa'))),
+        home: UpdateGate(child: Scaffold(body: Text('ana sayfa'))),
       ),
     );
 
