@@ -56,6 +56,10 @@ alter table public.push_devices enable row level security;
 alter table public.push_receipts enable row level security;
 revoke all on public.push_devices, public.push_receipts from anon, authenticated;
 -- Panel bu tablolara doğrudan değil, aşağıdaki admin_push_* fonksiyonlarıyla bakar.
+-- send-push (service_role) yazar. Yeni Supabase projelerinde SQL ile açılan
+-- tablolara service_role'a otomatik izin verilmiyor ("permission denied for table").
+grant select, insert, update, delete on public.push_log, public.push_devices, public.push_receipts to service_role;
+grant usage, select on all sequences in schema public to service_role;
 
 -- ─── Uygulamanın çağırdığı fonksiyonlar (anon) ─────────────────────────────
 

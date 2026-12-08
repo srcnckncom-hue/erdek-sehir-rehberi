@@ -125,6 +125,7 @@ class PushSendResult {
     required this.failedIos,
     required this.removed,
     required this.legacy,
+    this.warning,
   });
 
   factory PushSendResult.fromJson(Map<String, dynamic> j) {
@@ -139,6 +140,7 @@ class PushSendResult {
       failedIos: n(j['failed'], 'ios'),
       removed: (j['removed'] as num?)?.toInt() ?? 0,
       legacy: j['legacy'] as bool?,
+      warning: j['warning'] as String?,
     );
   }
 
@@ -155,4 +157,7 @@ class PushSendResult {
 
   /// Eski sürümlere (konu) gönderim: true başarılı, false hata, null yapılmadı.
   final bool? legacy;
+
+  /// Gönderildi ama bir sorun var (ör. kayıt yazılamadı).
+  final String? warning;
 }

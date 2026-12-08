@@ -152,6 +152,7 @@ class _SendResultDialog extends StatelessWidget {
                 if (r.legacy == true) 'Eski uygulama sürümlerine de gönderildi (sayısı bilinmez).',
                 if (r.legacy == false) 'Eski sürümlere gönderim BAŞARISIZ.',
                 if (r.removed > 0) '${r.removed} cihaz uygulamayı silmiş; listeden çıkarıldı.',
+                if (r.warning != null) '⚠ ${r.warning}',
                 'Ulaşan ve açılan sayıları birkaç dakika içinde "Son gönderilenler"de görünür.',
               ].join('\n'),
               style: const TextStyle(fontSize: 13, color: AdminColors.muted, height: 1.5),

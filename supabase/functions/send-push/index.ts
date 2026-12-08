@@ -215,13 +215,16 @@ interface Content {
   title: string;
   body: string;
   topic: string;
+  /** push_log kimliği; kayıt yazılamadıysa 0. */
   pushId: number;
+  /** Android etiketi / apns-collapse-id: aynı gönderimin iki yolu için ortak. */
+  key: string;
 }
 
 /** Hedef: { token } (tek cihaz) ya da { topic } (eski sürümler). */
 function fcmMessage(target: { token: string } | { topic: string }, c: Content) {
   // Aynı bildirim iki yoldan gelirse telefonda tek görünsün (etiket / collapse-id aynı).
-  const key = `erdek_${c.topic}_${c.pushId}`;
+  const key = c.key;
   return {
     message: {
       ...target,
@@ -229,7 +232,7 @@ function fcmMessage(target: { token: string } | { topic: string }, c: Content) {
       // Uygulama bildirimi Duyurular'da bu konunun kategorisinde gösterir
       // (lib/features/push/push_inbox.dart) ve push_id ile "ulaştı/açıldı" yazar.
       // data değerleri metin olmalı.
-      data: { source: "panel", topic: c.topic, push_id: String(c.pushId) },
+      data: { source: "panel", topic: c.topic, ...(c.pushId > 0 ? { push_id: String(c.pushId) } : {}) },
       // Android: hemen göster (pil tasarrufunda gecikmesin); etiketten konu ve push_id okunur.
       android: { priority: "HIGH", notification: { tag: key } },
       apns: {
@@ -331,6 +334,9 @@ Deno.serve(async (req) => {
       ios: list.filter((d) => d.platform === "ios").length,
     };
 
+    // Kayıt yazılamazsa (ör. tabloya yetki yok) bildirim yine de gönderilir;
+    // yalnızca panel sayıları ve "ulaştı/açıldı" takibi o gönderim için olmaz.
+    let logError = "";
     const pushId = await insertLog(
       registryReady
         ? {
@@ -339,8 +345,11 @@ Deno.serve(async (req) => {
           legacy_topic: legacy,
         }
         : { title, body, topic, sent_by: who.id ?? null, sent_by_email: who.email ?? null, ok: false, result: "gönderiliyor" },
-    );
-    const content: Content = { title, body, topic, pushId };
+    ).catch((e) => {
+      logError = e instanceof Error ? e.message : String(e);
+      return 0;
+    });
+    const content: Content = { title, body, topic, pushId, key: `erdek_${topic}_${pushId > 0 ? pushId : Date.now()}` };
 
     // 1) Kayıtlı cihazlar — tek tek
     const sent = { android: 0, ios: 0 };
@@ -379,7 +388,7 @@ Deno.serve(async (req) => {
       dead.length ? `listeden düşen cihaz: ${dead.length}` : null,
     ].filter(Boolean).join(" · ");
 
-    await updateLog(
+    if (pushId > 0) await updateLog(
       pushId,
       registryReady
         ? {
@@ -399,7 +408,8 @@ Deno.serve(async (req) => {
     }
     return json(200, {
       ok: true,
-      id: pushId,
+      id: pushId || null,
+      warning: logError ? `Gönderildi ama kayıt yazılamadı: ${logError}` : undefined,
       target,
       sent,
       failed,
