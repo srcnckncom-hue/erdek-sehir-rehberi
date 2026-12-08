@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
 import 'content/announcements_editor.dart';
+import 'content/app_update_editor.dart';
 import 'content/appearance_editor.dart';
 import 'content/businesses_editor.dart';
 import 'content/contacts_editor.dart';
@@ -43,6 +44,7 @@ class _Group {
 final _groups = <_Group>[
   _Group('Panel', [
     _Section(Icons.space_dashboard_outlined, 'Genel Bakış', (api, open) => DashboardScreen(api: api, onOpenSection: open)),
+    _Section(Icons.system_update_outlined, 'Uygulama Güncelleme', (api, _) => AppUpdateEditor(api: api)),
   ]),
   _Group('Genel', [
     _Section(Icons.campaign_outlined, 'Reklamlar', (api, _) => AdsScreen(api: api)),

@@ -403,3 +403,12 @@
   - Onarım (bir kez, Hive `push_repair_r52`): bildirim izni VERİLMİŞ ve dört konunun dördü de kapalıysa hepsi açılır (2. hatadan etkilenenler). Bilinçli olarak hepsini kapatan kullanıcı da bir kez etkilenir — kabul edildi.
   - Panel: siyah-beyaz tema (AdminColors eski adlar korunarak siyah), yeni "Genel Bakış" (kayıtlı cihaz, 7 gün aktif, 30 gün bildirim, reklam gösterimi; platform dağılımı, son 14 gün ulaştı/açıldı grafiği, konulara göre aboneler, sürüm dağılımı, son bildirimler). Bildirim Gönder: konu başına kayıtlı cihaz sayısı, gönderim sonrası Android/iOS sonuç penceresi, her bildirimde gönderildi/ulaştı/açıldı/hata. admin-ci.yml: PR'da admin analyze + build.
 - Yapılacak (kullanıcı): 0015'i çalıştır, send-push'u güncelle, Android Firebase değerlerini gir, uygulamanın yeni sürümünü yayınla.
+
+## r53 — Zorunlu güncelleme ekranı (08.12.2026)
+
+- Kullanıcı: "yeni sürüm gelince güncelle diye zorunlu bir şey göstermemiz lazım".
+- data/app_config.json (+ şema, validate_data.py kontrolü: min ≤ güncel) → content_docs 'app_config' (ContentJsonFetcher), panel → Panel › "Uygulama Güncelleme" (AppUpdateEditor).
+  `ios|android.minVersion`: bundan eski sürüm KİLİTLENİR (ForceUpdateScreen, kapatılamaz, "Şimdi güncelle" → App Store / Google Play). `latestVersion`: bundan eskiye açılışta (4 sn sonra) oturum başına bir kez "Yeni sürüm yayında" (Sonra / Şimdi güncelle). title/message boşsa l10n metni.
+- Uygulama: lib/features/update/app_update.dart; app.dart home: UpdateGate(child: LaunchGate()). Sürüm appVersionProvider ("1.2.0 (N)") → sayısal karşılaştırma; sürüm ya da kural okunamazsa ASLA kilitlenmez. Çevrimdışıyken önbellekteki kural geçerli.
+- Eski sürümler (≤1.1) bu ekranı tanımaz; ilk etkisi 1.2.0'dan sonraki güncellemede.
+- pubspec 1.1.0+1 → 1.2.0+1 (1.1.0 incelemeye gönderildiği için o sürüme yeni derleme eklenemez).

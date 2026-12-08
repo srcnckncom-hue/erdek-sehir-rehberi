@@ -1574,5 +1574,23 @@
       }
     }
   },
-  "forecastRowFeelsLike": "Hissedilen"
+  "forecastRowFeelsLike": "Hissedilen",
+  "updateRequiredTitle": "Güncelleme gerekli",
+  "updateRequiredBody": "Uygulamanın bu sürümü artık desteklenmiyor. Devam etmek için lütfen en son sürüme güncelleyin.",
+  "updateAvailableTitle": "Yeni sürüm yayında",
+  "updateAvailableBody": "Uygulamanın yeni sürümü yayında. Yeni özellikler ve düzeltmeler için güncellemenizi öneririz.",
+  "updateVersions": "Sizdeki sürüm: {current} · Güncel sürüm: {latest}",
+  "@updateVersions": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Şimdi güncelle",
+  "updateLater": "Sonra",
+  "updateStoreError": "Mağaza açılamadı. App Store / Google Play'den \"Erdek Şehir Rehberi\"ni arayıp güncelleyebilirsiniz."
 }
