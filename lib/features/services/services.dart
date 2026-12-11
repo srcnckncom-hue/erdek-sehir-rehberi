@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,12 +22,54 @@ enum ServiceType {
   static ServiceType? fromJson(String? v) => values.where((t) => t.jsonValue == v).firstOrNull;
 }
 
-/// Taksi durağı, ATM, otopark, WC, şarj istasyonu, akaryakıt (data/services.json).
+/// Panelden eklenen harita katmanı (ör. "Bisiklet kiralama", "Su sebili").
+/// [icon]: simge anahtarı (map_layers.dart → CustomLayerIcons), [color]: "#RRGGBB".
+@immutable
+class ServiceCategory {
+  const ServiceCategory({required this.id, required this.title, this.titleEn, this.icon = 'pin', this.colorHex});
+
+  /// Kimliği ya da adı yoksa, ya da hazır türlerle çakışıyorsa null.
+  static ServiceCategory? fromJson(Map<String, dynamic> json) {
+    final id = _text(json['id']);
+    final title = _text(json['title']);
+    if (id == null || title == null || ServiceType.fromJson(id) != null) return null;
+    final hex = _text(json['color']);
+    return ServiceCategory(
+      id: id,
+      title: title,
+      titleEn: _text(json['titleEn']),
+      icon: _text(json['icon']) ?? 'pin',
+      colorHex: hex != null && RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(hex) ? hex : null,
+    );
+  }
+
+  final String id;
+  final String title;
+  final String? titleEn;
+  final String icon;
+  final String? colorHex;
+
+  Color? get color => colorHex == null ? null : Color(0xFF000000 | int.parse(colorHex!.substring(1), radix: 16));
+
+  /// İngilizce arayüzde (varsa) İngilizce ad.
+  String label(String languageCode) => languageCode == 'en' ? (titleEn ?? title) : title;
+
+  @override
+  bool operator ==(Object other) => other is ServiceCategory && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+/// Taksi durağı, ATM, otopark, WC, şarj istasyonu, akaryakıt ya da panelden
+/// eklenen bir katmanın noktası (data/services.json). [type] ya da [category]
+/// dolu (ikisi birden değil).
 @immutable
 class ServicePoint {
   const ServicePoint({
     required this.id,
-    required this.type,
+    this.type,
+    this.category,
     required this.name,
     required this.latitude,
     required this.longitude,
@@ -35,7 +79,8 @@ class ServicePoint {
   });
 
   final String id;
-  final ServiceType type;
+  final ServiceType? type;
+  final ServiceCategory? category;
   final String name;
   final double latitude;
   final double longitude;
@@ -45,12 +90,16 @@ class ServicePoint {
   final String? hours;
   final String? phone;
 
-  static ServicePoint? fromJson(Map<String, dynamic> json) {
-    final type = ServiceType.fromJson(json['type'] as String?);
-    if (type == null) return null;
+  /// Bilinmeyen tür (ne hazır tür ne de tanımlı katman) → null (gösterilmez).
+  static ServicePoint? fromJson(Map<String, dynamic> json, {Map<String, ServiceCategory> categories = const {}}) {
+    final raw = json['type'] as String?;
+    final type = ServiceType.fromJson(raw);
+    final category = type == null ? categories[raw] : null;
+    if (type == null && category == null) return null;
     return ServicePoint(
       id: json['id'] as String,
       type: type,
+      category: category,
       name: json['name'] as String,
       latitude: (json['latitude'] as num).toDouble(),
       longitude: (json['longitude'] as num).toDouble(),
@@ -62,15 +111,26 @@ class ServicePoint {
 }
 
 class ServicesData {
-  const ServicesData({required this.points});
+  const ServicesData({required this.points, this.categories = const []});
 
-  factory ServicesData.fromJson(Map<String, dynamic> json) => ServicesData(
-        points: [
-          for (final p in json['points'] as List<dynamic>? ?? const []) ?ServicePoint.fromJson(p as Map<String, dynamic>),
-        ],
-      );
+  factory ServicesData.fromJson(Map<String, dynamic> json) {
+    final categories = [
+      for (final c in json['categories'] as List<dynamic>? ?? const []) ?ServiceCategory.fromJson(c as Map<String, dynamic>),
+    ];
+    final byId = {for (final c in categories) c.id: c};
+    return ServicesData(
+      categories: categories,
+      points: [
+        for (final p in json['points'] as List<dynamic>? ?? const [])
+          ?ServicePoint.fromJson(p as Map<String, dynamic>, categories: byId),
+      ],
+    );
+  }
 
   final List<ServicePoint> points;
+
+  /// Panelden eklenen katmanlar (sırasıyla).
+  final List<ServiceCategory> categories;
 }
 
 String? _text(Object? v) {

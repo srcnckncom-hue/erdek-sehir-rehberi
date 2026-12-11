@@ -254,14 +254,33 @@ final class ErdekPin: NSObject, MKAnnotation {
   let coordinate: CLLocationCoordinate2D
   let title: String?
   let subtitle: String?
+  /// Panelden eklenen katman ("custom"): renk (#RRGGBB) ve SF Symbol adı.
+  let color: String?
+  let symbol: String?
 
-  init(id: String, kind: String, coordinate: CLLocationCoordinate2D, title: String?, subtitle: String?) {
+  init(id: String, kind: String, coordinate: CLLocationCoordinate2D, title: String?, subtitle: String?,
+       color: String? = nil, symbol: String? = nil) {
     self.id = id
     self.kind = kind
     self.coordinate = coordinate
     self.title = title
     self.subtitle = subtitle
+    self.color = color
+    self.symbol = symbol
   }
+}
+
+/// "#RRGGBB" → UIColor (geçersizse nil).
+private func colorFromHex(_ hex: String?) -> UIColor? {
+  guard var s = hex, s.hasPrefix("#"), s.count == 7 else { return nil }
+  s.removeFirst()
+  guard let v = UInt32(s, radix: 16) else { return nil }
+  return UIColor(
+    red: CGFloat((v >> 16) & 0xFF) / 255,
+    green: CGFloat((v >> 8) & 0xFF) / 255,
+    blue: CGFloat(v & 0xFF) / 255,
+    alpha: 1
+  )
 }
 
 /// Flutter'dan gelen iğneleri gösterir; balondaki (i) düğmesine dokununca
@@ -377,7 +396,9 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
         kind: item["kind"] as? String ?? "place",
         coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lng),
         title: item["title"] as? String,
-        subtitle: item["subtitle"] as? String
+        subtitle: item["subtitle"] as? String,
+        color: item["color"] as? String,
+        symbol: item["symbol"] as? String
       )
     }
     map.addAnnotations(pins)
@@ -421,6 +442,11 @@ final class ErdekMapView: NSObject, FlutterPlatformView, MKMapViewDelegate {
       let (color, symbol) = style[pin.kind]!
       view.markerTintColor = color
       view.glyphImage = UIImage(systemName: symbol) ?? UIImage(systemName: "mappin")
+      view.displayPriority = .defaultLow
+    // Panelden eklenen katman: renk ve simge iğneyle gelir.
+    case "custom":
+      view.markerTintColor = colorFromHex(pin.color) ?? UIColor(red: 0.15, green: 0.56, blue: 0.77, alpha: 1)
+      view.glyphImage = UIImage(systemName: pin.symbol ?? "mappin") ?? UIImage(systemName: "mappin")
       view.displayPriority = .defaultLow
     default:
       view.markerTintColor = UIColor(red: 0.15, green: 0.56, blue: 0.77, alpha: 1)

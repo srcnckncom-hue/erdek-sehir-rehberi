@@ -12,7 +12,7 @@ import 'services.dart';
 /// Hizmet noktası: tür, not, saat; ara ve yol tarifi.
 Future<void> openServicePoint(BuildContext context, ServicePoint s) {
   final l10n = AppLocalizations.of(context);
-  final layer = MapLayer.values.byName(s.type.name);
+  final layer = MapLayer.forService(s);
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,

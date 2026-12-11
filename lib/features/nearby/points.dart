@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
@@ -5,6 +6,7 @@ import '../businesses/data/businesses_repository.dart';
 import '../businesses/domain/business.dart';
 import '../explore/data/explore_repository.dart';
 import '../explore/domain/explore.dart';
+import '../services/map_layers.dart' show CustomLayerIcons;
 import '../services/services.dart';
 import '../pharmacy/data/pharmacy_repository.dart';
 import '../pharmacy/domain/duty_schedule.dart';
@@ -13,15 +15,58 @@ import 'location_service.dart';
 
 enum PointKind { pharmacy, business, place, service }
 
-/// Harita / Yakınımdakiler süzgeci: üç ana tür + hizmet türleri (ServiceType ile aynı adlar).
-enum MapLayer { pharmacy, business, place, taxi, atm, parking, wc, charging, fuel }
+/// Harita / Yakınımdakiler süzgeci: üç ana tür + hazır hizmet türleri
+/// (ServiceType ile aynı adlar) + panelden eklenen katmanlar ([MapLayer.custom]).
+@immutable
+class MapLayer {
+  const MapLayer._(this.name, [this.category]);
 
-/// Süzgeç düğmeleri: üç ana tür her zaman, hizmet türleri yalnızca verisi varsa (sırayla).
+  /// Panelden eklenen katman; adı `custom:<kimlik>`.
+  factory MapLayer.custom(ServiceCategory category) => MapLayer._('custom:${category.id}', category);
+
+  static const pharmacy = MapLayer._('pharmacy');
+  static const business = MapLayer._('business');
+  static const place = MapLayer._('place');
+  static const taxi = MapLayer._('taxi');
+  static const atm = MapLayer._('atm');
+  static const parking = MapLayer._('parking');
+  static const wc = MapLayer._('wc');
+  static const charging = MapLayer._('charging');
+  static const fuel = MapLayer._('fuel');
+
+  /// Hazır katmanlar (süzgeç sırası).
+  static const values = [pharmacy, business, place, taxi, atm, parking, wc, charging, fuel];
+
+  /// Hizmet noktasının katmanı.
+  static MapLayer forService(ServicePoint s) =>
+      s.category != null ? MapLayer.custom(s.category!) : values.firstWhere((l) => l.name == s.type!.name);
+
+  final String name;
+
+  /// Yalnız panelden eklenen katmanlarda dolu.
+  final ServiceCategory? category;
+
+  bool get isCustom => category != null;
+
+  @override
+  bool operator ==(Object other) => other is MapLayer && other.name == name;
+
+  @override
+  int get hashCode => name.hashCode;
+
+  @override
+  String toString() => 'MapLayer($name)';
+}
+
+/// Süzgeç düğmeleri: üç ana tür her zaman, hizmet türleri ve panelden eklenen
+/// katmanlar yalnızca noktası varsa (hazırlar sırayla, sonra eklenenler).
 List<MapLayer> filterLayers(Iterable<PointOfInterest> points) {
-  final used = {for (final p in points) p.layer};
+  final used = <MapLayer>{for (final p in points) p.layer};
   return [
     for (final l in MapLayer.values)
       if (l == MapLayer.pharmacy || l == MapLayer.business || l == MapLayer.place || used.contains(l)) l,
+    for (final l in used)
+      if (l.isCustom) l,
   ];
 }
 
@@ -58,18 +103,26 @@ class PointOfInterest {
         PointKind.pharmacy => MapLayer.pharmacy,
         PointKind.business => MapLayer.business,
         PointKind.place => MapLayer.place,
-        PointKind.service => MapLayer.values.byName(service!.type.name),
+        PointKind.service => MapLayer.forService(service!),
       };
 
-  /// iOS iğne türü: pharmacy / business / place / taxi / atm / parking / wc / charging / fuel.
-  Map<String, Object?> toPin() => {
-        'id': id,
-        'kind': layer.name,
-        'title': title,
-        'subtitle': subtitle,
-        'lat': location?.latitude,
-        'lng': location?.longitude,
-      };
+  /// Yerel harita iğnesi. kind: pharmacy / business / place / taxi / atm /
+  /// parking / wc / charging / fuel / custom. "custom" (panelden eklenen
+  /// katman) için color (#RRGGBB) ve symbol (iOS SF Symbol adı) da gider.
+  Map<String, Object?> toPin() {
+    final l = layer;
+    final c = l.category;
+    return {
+      'id': id,
+      'kind': c == null ? l.name : 'custom',
+      'title': title,
+      'subtitle': subtitle,
+      'lat': location?.latitude,
+      'lng': location?.longitude,
+      if (c != null) 'color': c.colorHex ?? '#268FC4',
+      if (c != null) 'symbol': CustomLayerIcons.sfSymbol(c.icon),
+    };
+  }
 }
 
 GeoPoint? _point(double? lat, double? lng) => lat == null || lng == null ? null : GeoPoint(lat, lng);

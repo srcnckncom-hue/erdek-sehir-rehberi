@@ -50,14 +50,9 @@
                 "pattern": "^[a-z0-9-]+$"
               },
               "type": {
-                "enum": [
-                  "taksi",
-                  "atm",
-                  "otopark",
-                  "wc",
-                  "sarj",
-                  "akaryakit"
-                ]
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "Hazır tür (taksi, atm, otopark, wc, sarj, akaryakit) ya da categories[].id"
               },
               "name": {
                 "type": "string",
@@ -85,6 +80,75 @@
               "phone": {
                 "type": "string",
                 "pattern": "^(\\+90\\d{10}|1\\d{2,3})$"
+              }
+            }
+          }
+        },
+        "categories": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "maxLength": 40
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              },
+              "titleEn": {
+                "type": "string",
+                "maxLength": 30
+              },
+              "icon": {
+                "enum": [
+                  "pin",
+                  "health",
+                  "pharmacy",
+                  "money",
+                  "car",
+                  "fuel",
+                  "charging",
+                  "bus",
+                  "ferry",
+                  "bike",
+                  "walk",
+                  "wc",
+                  "water",
+                  "shower",
+                  "food",
+                  "cafe",
+                  "market",
+                  "shop",
+                  "hotel",
+                  "beach",
+                  "lifeguard",
+                  "nature",
+                  "historic",
+                  "viewpoint",
+                  "fish",
+                  "mosque",
+                  "phone",
+                  "emergency",
+                  "assembly",
+                  "accessible",
+                  "service",
+                  "info",
+                  "flag"
+                ]
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
               }
             }
           }
