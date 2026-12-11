@@ -21,7 +21,7 @@ enum PointKind { pharmacy, business, place, service }
 class MapLayer {
   const MapLayer._(this.name, [this.category]);
 
-  /// Panelden eklenen katman; adı "custom:<kimlik>".
+  /// Panelden eklenen katman; adı `custom:<kimlik>`.
   factory MapLayer.custom(ServiceCategory category) => MapLayer._('custom:${category.id}', category);
 
   static const pharmacy = MapLayer._('pharmacy');
