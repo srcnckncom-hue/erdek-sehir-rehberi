@@ -150,9 +150,21 @@ def check_trips(d):
         err("trips", f"rota kimliği birden fazla kez tanımlı: {x}")
 
 
+SERVICE_TYPES = {"taksi", "atm", "otopark", "wc", "sarj", "akaryakit"}
+
+
 def check_services(d):
     for x in dupes([p["id"] for p in d["points"]]):
         err("services", f"nokta kimliği birden fazla kez tanımlı: {x}")
+    cats = [c["id"] for c in d.get("categories", [])]
+    for x in dupes(cats):
+        err("services", f"katman kimliği birden fazla kez tanımlı: {x}")
+    for x in sorted(set(cats) & SERVICE_TYPES):
+        err("services", f"katman kimliği hazır türle çakışıyor: {x}")
+    known = SERVICE_TYPES | set(cats)
+    for p in d["points"]:
+        if p["type"] not in known:
+            err("services", f"{p['id']}: bilinmeyen tür/katman: {p['type']}")
 
 
 def check_sea(d):

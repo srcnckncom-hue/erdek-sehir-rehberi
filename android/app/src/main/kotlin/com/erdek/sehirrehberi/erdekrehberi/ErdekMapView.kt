@@ -182,12 +182,14 @@ class ErdekMapView(context: Context, viewId: Int, params: Map<*, *>?, messenger:
             val lat = (item["lat"] as? Number)?.toDouble() ?: continue
             val lng = (item["lng"] as? Number)?.toDouble() ?: continue
             val kind = item["kind"] as? String ?: "place"
+            // Panelden eklenen katman ("custom"): renk iğneyle gelir (#RRGGBB).
+            val customColor = (item["color"] as? String)?.let { runCatching { Color.parseColor(it) }.getOrNull() }
             val marker = Marker(map).apply {
                 position = GeoPoint(lat, lng)
                 title = item["title"] as? String
                 snippet = item["subtitle"] as? String
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                setIcon(pinIcon(kind, if (kind == "stop") id.substringAfterLast(':') else null))
+                setIcon(pinIcon(kind, if (kind == "stop") id.substringAfterLast(':') else null, customColor))
                 setOnMarkerClickListener { m, _ ->
                     if (kind == "stop") {
                         if (m.isInfoWindowShown) m.closeInfoWindow() else m.showInfoWindow()
@@ -204,8 +206,8 @@ class ErdekMapView(context: Context, viewId: Int, params: Map<*, *>?, messenger:
     }
 
     /** Renkli yuvarlak iğne; rota duraklarında numara yazılı. */
-    private fun pinIcon(kind: String, label: String?): BitmapDrawable {
-        val color = when (kind) {
+    private fun pinIcon(kind: String, label: String?, customColor: Int? = null): BitmapDrawable {
+        val color = customColor ?: when (kind) {
             "stop" -> Color.rgb(33, 140, 89)
             "pharmacy" -> Color.rgb(199, 28, 23)
             "business" -> Color.rgb(237, 105, 28)

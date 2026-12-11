@@ -412,3 +412,11 @@
 - Uygulama: lib/features/update/app_update.dart; app.dart home: UpdateGate(child: LaunchGate()). Sürüm appVersionProvider ("1.2.0 (N)") → sayısal karşılaştırma; sürüm ya da kural okunamazsa ASLA kilitlenmez. Çevrimdışıyken önbellekteki kural geçerli.
 - Eski sürümler (≤1.1) bu ekranı tanımaz; ilk etkisi 1.2.0'dan sonraki güncellemede.
 - pubspec 1.1.0+1 → 1.2.0+1 (1.1.0 incelemeye gönderildiği için o sürüme yeni derleme eklenemez).
+
+## r54 — Panelden harita katmanı ekleme (11.12.2026)
+
+- Kullanıcı: "harita katmanlarına adminden ATM gibi kategori ekleyebilmemiz gerek".
+- data/services.json → `categories: [{id, title, titleEn?, icon, color}]`; noktanın `type`'ı hazır tür (taksi, atm, otopark, wc, sarj, akaryakit) ya da bir kategori kimliği. Şema: type artık desen; validate_data.py: tanımsız tür ve hazır türle çakışan kimlik hata.
+- Uygulama: `MapLayer` enum → sınıf (hazırlar `MapLayer.atm` vb. sabit, eklenenler `MapLayer.custom(kategori)`, eşitlik ada göre). `ServicePoint.type` ya da `.category`. Süzgeçte hazırlardan sonra, noktası varsa görünür. Simge anahtarları `CustomLayerIcons` (Phosphor + iOS SF Symbol), renk #RRGGBB. Yerel iğne: kind "custom" + color + symbol (iOS markerTint/glyph, Android daire rengi). İngilizce arayüzde titleEn.
+- Panel › Harita Katmanları: "Katman ekle" (ad, İngilizce ad, 33 simge, 11 renk, önizleme), düzenle (kimlik sabit), sil (noktalarıyla). Nokta ekle penceresinde eklenen katmanlar da seçilebilir.
+- Eski sürümler (< bu sürüm) tanımadıkları türdeki noktaları gösterMEZ (ServicePoint.fromJson null) — çökme yok.
