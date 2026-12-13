@@ -1,22 +1,16 @@
 {
   "schemaVersion": 1,
   "isSample": false,
-  "updatedAt": "2026-12-12T20:28:33+03:00",
+  "updatedAt": "2026-12-13T09:27:54+03:00",
   "source": "E.U. Copernicus Marine Service Information",
   "data": {
     "location": "Erdek Körfezi",
     "days": [
       {
-        "date": "2026-12-12",
-        "waterTempC": 9.6,
-        "waveHeightM": 0.3,
-        "waveMaxM": 0.7
-      },
-      {
         "date": "2026-12-13",
         "waterTempC": 10.0,
         "waveHeightM": 0.5,
-        "waveMaxM": 0.6
+        "waveMaxM": 0.7
       },
       {
         "date": "2026-12-14",
@@ -28,152 +22,92 @@
         "date": "2026-12-15",
         "waterTempC": 9.8,
         "waveHeightM": 0.3,
-        "waveMaxM": 0.9
+        "waveMaxM": 0.8
       },
       {
         "date": "2026-12-16",
         "waterTempC": 10.8,
-        "waveHeightM": 0.5,
+        "waveHeightM": 0.6,
         "waveMaxM": 0.9
       },
       {
         "date": "2026-12-17",
         "waterTempC": 9.5,
-        "waveHeightM": 0.0,
-        "waveMaxM": 0.1
+        "waveHeightM": 0.1,
+        "waveMaxM": 0.2
       },
       {
         "date": "2026-12-18",
         "waterTempC": 9.1,
         "waveHeightM": 0.0,
         "waveMaxM": 0.0
+      },
+      {
+        "date": "2026-12-19",
+        "waterTempC": 8.7,
+        "waveHeightM": 0.1,
+        "waveMaxM": 0.2
       }
     ],
     "hours": [
       {
-        "time": "2026-12-12T00:00:00+03:00",
-        "waveHeightM": 0.2,
-        "waveFromDeg": 202,
-        "wavePeriodS": 2.3
-      },
-      {
-        "time": "2026-12-12T03:00:00+03:00",
-        "waveHeightM": 0.2,
-        "waveFromDeg": 187,
-        "wavePeriodS": 2.2
-      },
-      {
-        "time": "2026-12-12T06:00:00+03:00",
-        "waveHeightM": 0.3,
-        "waveFromDeg": 167,
-        "wavePeriodS": 2.1
-      },
-      {
-        "time": "2026-12-12T09:00:00+03:00",
-        "waveHeightM": 0.3,
-        "waveFromDeg": 152,
-        "wavePeriodS": 2.2
-      },
-      {
-        "time": "2026-12-12T12:00:00+03:00",
-        "waveHeightM": 0.2,
-        "waveFromDeg": 154,
-        "wavePeriodS": 2.3
-      },
-      {
-        "time": "2026-12-12T15:00:00+03:00",
-        "waveHeightM": 0.2,
-        "waveFromDeg": 162,
-        "wavePeriodS": 2.1
-      },
-      {
-        "time": "2026-12-12T18:00:00+03:00",
-        "waveHeightM": 0.5,
-        "waveFromDeg": 357,
-        "wavePeriodS": 2.4
-      },
-      {
-        "time": "2026-12-12T21:00:00+03:00",
-        "waveHeightM": 0.7,
-        "waveFromDeg": 355,
-        "wavePeriodS": 3.7,
-        "gustMs": 13.8,
-        "windMs": 9.1
-      },
-      {
         "time": "2026-12-13T00:00:00+03:00",
-        "waveHeightM": 0.6,
-        "waveFromDeg": 357,
-        "wavePeriodS": 3.8,
-        "gustMs": 11.5,
-        "windMs": 7.6
+        "waveHeightM": 0.7,
+        "waveFromDeg": 0,
+        "wavePeriodS": 3.8
       },
       {
         "time": "2026-12-13T03:00:00+03:00",
         "waveHeightM": 0.6,
         "waveFromDeg": 1,
-        "wavePeriodS": 3.6,
-        "gustMs": 11.3,
-        "windMs": 7.4
+        "wavePeriodS": 3.6
       },
       {
         "time": "2026-12-13T06:00:00+03:00",
         "waveHeightM": 0.6,
-        "waveFromDeg": 1,
-        "wavePeriodS": 3.6,
-        "gustMs": 11.6,
-        "windMs": 7.6
+        "waveFromDeg": 2,
+        "wavePeriodS": 3.5
       },
       {
         "time": "2026-12-13T09:00:00+03:00",
-        "waveHeightM": 0.5,
-        "waveFromDeg": 357,
-        "wavePeriodS": 3.5,
-        "gustMs": 11.7,
-        "windMs": 7.5
+        "waveHeightM": 0.6,
+        "waveFromDeg": 0,
+        "wavePeriodS": 3.5
       },
       {
         "time": "2026-12-13T12:00:00+03:00",
         "waveHeightM": 0.5,
-        "waveFromDeg": 354,
+        "waveFromDeg": 357,
         "wavePeriodS": 3.3,
-        "gustMs": 9.4,
-        "windMs": 6.0
+        "gustMs": 9.5,
+        "windMs": 6.1
       },
       {
         "time": "2026-12-13T15:00:00+03:00",
         "waveHeightM": 0.3,
-        "waveFromDeg": 350,
-        "wavePeriodS": 3.1,
-        "gustMs": 7.7,
-        "windMs": 4.8
+        "waveFromDeg": 352,
+        "wavePeriodS": 3.2,
+        "gustMs": 7.4,
+        "windMs": 4.6
       },
       {
         "time": "2026-12-13T18:00:00+03:00",
-        "waveHeightM": 0.3,
+        "waveHeightM": 0.2,
+        "waveFromDeg": 347,
+        "wavePeriodS": 2.9,
+        "gustMs": 5.5,
+        "windMs": 3.2
+      },
+      {
+        "time": "2026-12-13T21:00:00+03:00",
+        "waveHeightM": 0.1,
         "waveFromDeg": 346,
-        "wavePeriodS": 3.0,
+        "wavePeriodS": 2.8,
         "gustMs": 5.6,
         "windMs": 3.3
       },
       {
-        "time": "2026-12-13T21:00:00+03:00",
-        "waveHeightM": 0.2,
-        "waveFromDeg": 345,
-        "wavePeriodS": 2.9,
-        "gustMs": 5.3,
-        "windMs": 3.0
-      },
-      {
         "time": "2026-12-14T00:00:00+03:00",
-        "waveHeightM": 0.1,
-        "waveFromDeg": 346,
-        "wavePeriodS": 2.8,
-        "gustMs": 2.9,
-        "windMs": 1.1
-      },
-      {
-        "time": "2026-12-14T03:00:00+03:00",
         "waveHeightM": 0.1,
         "waveFromDeg": 347,
         "wavePeriodS": 2.7,
@@ -181,41 +115,49 @@
         "windMs": 1.1
       },
       {
+        "time": "2026-12-14T03:00:00+03:00",
+        "waveHeightM": 0.1,
+        "waveFromDeg": 347,
+        "wavePeriodS": 2.6,
+        "gustMs": 2.7,
+        "windMs": 1.1
+      },
+      {
         "time": "2026-12-14T06:00:00+03:00",
         "waveHeightM": 0.0,
-        "waveFromDeg": 348,
-        "wavePeriodS": 2.4,
-        "gustMs": 3.5,
-        "windMs": 1.6
+        "waveFromDeg": 349,
+        "wavePeriodS": 2.3,
+        "gustMs": 4.0,
+        "windMs": 2.0
       },
       {
         "time": "2026-12-14T09:00:00+03:00",
         "waveHeightM": 0.0,
-        "waveFromDeg": 355,
-        "wavePeriodS": 2.0,
+        "waveFromDeg": 1,
+        "wavePeriodS": 1.8,
         "gustMs": 5.0,
         "windMs": 2.7
       },
       {
         "time": "2026-12-14T12:00:00+03:00",
         "waveHeightM": 0.0,
-        "waveFromDeg": 83,
+        "waveFromDeg": 112,
         "wavePeriodS": 1.8,
-        "gustMs": 4.3,
-        "windMs": 2.2
+        "gustMs": 4.0,
+        "windMs": 2.0
       },
       {
         "time": "2026-12-14T15:00:00+03:00",
         "waveHeightM": 0.0,
-        "waveFromDeg": 151,
+        "waveFromDeg": 156,
         "wavePeriodS": 1.8,
-        "gustMs": 2.3,
-        "windMs": 0.7
+        "gustMs": 2.1,
+        "windMs": 0.6
       },
       {
         "time": "2026-12-14T18:00:00+03:00",
         "waveHeightM": 0.0,
-        "waveFromDeg": 203,
+        "waveFromDeg": 192,
         "wavePeriodS": 1.8,
         "gustMs": 2.6,
         "windMs": 1.1
@@ -223,138 +165,202 @@
       {
         "time": "2026-12-14T21:00:00+03:00",
         "waveHeightM": 0.0,
-        "waveFromDeg": 188,
-        "wavePeriodS": 2.9,
-        "gustMs": 2.8,
-        "windMs": 1.1
+        "waveFromDeg": 189,
+        "wavePeriodS": 3.3,
+        "gustMs": 2.5,
+        "windMs": 0.9
       },
       {
         "time": "2026-12-15T00:00:00+03:00",
         "waveHeightM": 0.0,
-        "waveFromDeg": 223,
-        "wavePeriodS": 2.0,
-        "gustMs": 2.6,
-        "windMs": 1.0
+        "waveFromDeg": 196,
+        "wavePeriodS": 2.9,
+        "gustMs": 2.1,
+        "windMs": 0.3
       },
       {
         "time": "2026-12-15T03:00:00+03:00",
         "waveHeightM": 0.0,
-        "waveFromDeg": 245,
-        "wavePeriodS": 2.0,
-        "gustMs": 2.5,
-        "windMs": 0.8
+        "waveFromDeg": 222,
+        "wavePeriodS": 2.1,
+        "gustMs": 2.3,
+        "windMs": 0.4
       },
       {
         "time": "2026-12-15T06:00:00+03:00",
         "waveHeightM": 0.0,
-        "waveFromDeg": 260,
-        "wavePeriodS": 2.0,
+        "waveFromDeg": 11,
+        "wavePeriodS": 1.8,
         "gustMs": 3.1,
-        "windMs": 1.1
+        "windMs": 1.2
       },
       {
         "time": "2026-12-15T09:00:00+03:00",
         "waveHeightM": 0.0,
-        "waveFromDeg": 354,
+        "waveFromDeg": 2,
         "wavePeriodS": 1.8,
-        "gustMs": 5.9,
-        "windMs": 3.6
+        "gustMs": 5.1,
+        "windMs": 3.0
       },
       {
         "time": "2026-12-15T12:00:00+03:00",
         "waveHeightM": 0.3,
-        "waveFromDeg": 19,
+        "waveFromDeg": 23,
         "wavePeriodS": 2.2,
-        "gustMs": 11.1,
-        "windMs": 7.5
+        "gustMs": 10.5,
+        "windMs": 7.1
       },
       {
         "time": "2026-12-15T15:00:00+03:00",
         "waveHeightM": 0.4,
-        "waveFromDeg": 15,
-        "wavePeriodS": 2.7,
-        "gustMs": 10.5,
-        "windMs": 7.0
+        "waveFromDeg": 22,
+        "wavePeriodS": 2.8,
+        "gustMs": 11.1,
+        "windMs": 7.4
       },
       {
         "time": "2026-12-15T18:00:00+03:00",
-        "waveHeightM": 0.7,
-        "waveFromDeg": 12,
+        "waveHeightM": 0.6,
+        "waveFromDeg": 20,
         "wavePeriodS": 3.3,
-        "gustMs": 12.4,
-        "windMs": 8.3
+        "gustMs": 12.9,
+        "windMs": 8.6
       },
       {
         "time": "2026-12-15T21:00:00+03:00",
-        "waveHeightM": 0.9,
-        "waveFromDeg": 12,
-        "wavePeriodS": 3.9,
-        "gustMs": 15.2,
-        "windMs": 10.1
+        "waveHeightM": 0.8,
+        "waveFromDeg": 19,
+        "wavePeriodS": 3.7,
+        "gustMs": 15.1,
+        "windMs": 10.0
       },
       {
         "time": "2026-12-16T00:00:00+03:00",
         "waveHeightM": 0.9,
-        "waveFromDeg": 15,
+        "waveFromDeg": 19,
         "wavePeriodS": 4.1,
-        "gustMs": 14.0,
-        "windMs": 9.2
+        "gustMs": 15.7,
+        "windMs": 10.4
       },
       {
         "time": "2026-12-16T03:00:00+03:00",
         "waveHeightM": 0.9,
-        "waveFromDeg": 21,
-        "wavePeriodS": 3.9,
-        "gustMs": 14.9,
-        "windMs": 9.9
+        "waveFromDeg": 20,
+        "wavePeriodS": 4.0,
+        "gustMs": 15.3,
+        "windMs": 10.2
       },
       {
         "time": "2026-12-16T06:00:00+03:00",
-        "waveHeightM": 0.8,
-        "waveFromDeg": 27,
-        "wavePeriodS": 3.7,
-        "gustMs": 14.6,
-        "windMs": 9.7
+        "waveHeightM": 0.9,
+        "waveFromDeg": 26,
+        "wavePeriodS": 3.9,
+        "gustMs": 14.2,
+        "windMs": 9.5
       },
       {
         "time": "2026-12-16T09:00:00+03:00",
-        "waveHeightM": 0.6,
-        "waveFromDeg": 29,
-        "wavePeriodS": 3.3,
-        "gustMs": 12.4,
-        "windMs": 8.0
+        "waveHeightM": 0.7,
+        "waveFromDeg": 31,
+        "wavePeriodS": 3.6,
+        "gustMs": 13.5,
+        "windMs": 8.9
       },
       {
         "time": "2026-12-16T12:00:00+03:00",
-        "waveHeightM": 0.5,
-        "waveFromDeg": 28,
-        "wavePeriodS": 3.1,
-        "gustMs": 13.8,
-        "windMs": 9.2
+        "waveHeightM": 0.6,
+        "waveFromDeg": 33,
+        "wavePeriodS": 3.2,
+        "gustMs": 12.2,
+        "windMs": 8.0
       },
       {
         "time": "2026-12-16T15:00:00+03:00",
-        "waveHeightM": 0.3,
-        "waveFromDeg": 26,
-        "wavePeriodS": 2.9,
-        "gustMs": 12.2,
-        "windMs": 8.1
+        "waveHeightM": 0.4,
+        "waveFromDeg": 30,
+        "wavePeriodS": 3.0,
+        "gustMs": 11.4,
+        "windMs": 7.4
       },
       {
         "time": "2026-12-16T18:00:00+03:00",
-        "waveHeightM": 0.2,
-        "waveFromDeg": 21,
+        "waveHeightM": 0.3,
+        "waveFromDeg": 28,
         "wavePeriodS": 2.7,
-        "gustMs": 11.3,
-        "windMs": 7.5
+        "gustMs": 11.0,
+        "windMs": 7.1
       },
       {
         "time": "2026-12-16T21:00:00+03:00",
+        "waveHeightM": 0.2,
+        "waveFromDeg": 30,
+        "wavePeriodS": 2.6,
+        "gustMs": 9.9,
+        "windMs": 6.3
+      },
+      {
+        "time": "2026-12-17T00:00:00+03:00",
+        "waveHeightM": 0.2,
+        "waveFromDeg": 32,
+        "wavePeriodS": 2.6,
+        "gustMs": 8.8,
+        "windMs": 5.5
+      },
+      {
+        "time": "2026-12-17T03:00:00+03:00",
         "waveHeightM": 0.1,
-        "waveFromDeg": 17,
-        "wavePeriodS": 2.8,
-        "gustMs": 10.4,
-        "windMs": 6.8
+        "waveFromDeg": 31,
+        "wavePeriodS": 2.7,
+        "gustMs": 7.6,
+        "windMs": 4.7
+      },
+      {
+        "time": "2026-12-17T06:00:00+03:00",
+        "waveHeightM": 0.1,
+        "waveFromDeg": 33,
+        "wavePeriodS": 2.6,
+        "gustMs": 7.1,
+        "windMs": 4.3
+      },
+      {
+        "time": "2026-12-17T09:00:00+03:00",
+        "waveHeightM": 0.0,
+        "waveFromDeg": 41,
+        "wavePeriodS": 2.5,
+        "gustMs": 7.1,
+        "windMs": 4.4
+      },
+      {
+        "time": "2026-12-17T12:00:00+03:00",
+        "waveHeightM": 0.0,
+        "waveFromDeg": 54,
+        "wavePeriodS": 2.3,
+        "gustMs": 5.7,
+        "windMs": 3.2
+      },
+      {
+        "time": "2026-12-17T15:00:00+03:00",
+        "waveHeightM": 0.0,
+        "waveFromDeg": 57,
+        "wavePeriodS": 2.0,
+        "gustMs": 6.4,
+        "windMs": 3.9
+      },
+      {
+        "time": "2026-12-17T18:00:00+03:00",
+        "waveHeightM": 0.0,
+        "waveFromDeg": 47,
+        "wavePeriodS": 1.8,
+        "gustMs": 6.6,
+        "windMs": 4.1
+      },
+      {
+        "time": "2026-12-17T21:00:00+03:00",
+        "waveHeightM": 0.0,
+        "waveFromDeg": 117,
+        "wavePeriodS": 1.8,
+        "gustMs": 4.9,
+        "windMs": 2.8
       }
     ]
   }
